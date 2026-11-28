@@ -8,6 +8,8 @@ use Cake\Validation\Validator;
 
 class UsersTable extends Table
 {
+    public const SENHA_COM_ESPACO = 'A senha não pode ter espaços.';
+
     public function initialize(array $config): void
     {
         parent::initialize($config);
@@ -46,7 +48,11 @@ class UsersTable extends Table
 
         $validator
             ->notEmptyString('password', 'Senha é obrigatória')
-            ->minLength('password', 6, 'Senha deve ter no mínimo 6 caracteres');
+            ->minLength('password', 6, 'Senha deve ter no mínimo 6 caracteres')
+            ->add('password', 'semEspacos', [
+                'rule' => fn($senha) => !self::senhaTemEspaco((string)$senha),
+                'message' => self::SENHA_COM_ESPACO,
+            ]);
 
         $validator
             ->notEmptyString('email', 'E-mail é obrigatório')
@@ -86,6 +92,16 @@ class UsersTable extends Table
     public function nomeTemNumero(mixed $nome): bool
     {
         return (bool)preg_match('/\d/', (string)$nome);
+    }
+
+    /**
+     * Senha não leva espaço em lugar nenhum (cadastro e troca de senha), nem
+     * tab ou espaço "invisível" colado de outro lugar. Quem já tem senha com
+     * espaço continua entrando: o login não confere isso.
+     */
+    public static function senhaTemEspaco(string $senha): bool
+    {
+        return (bool)preg_match('/[\s\p{Z}]/u', $senha);
     }
 
     /**

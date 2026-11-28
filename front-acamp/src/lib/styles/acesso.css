@@ -379,6 +379,12 @@ select.ac-input.ac-vazio {
 	color: var(--erro-texto);
 }
 
+/* Regra do campo, sempre visível (não é erro) */
+.ac-dica-campo {
+	font-size: 15px;
+	color: var(--tinta-3);
+}
+
 /* Senha com o botão Mostrar/Ocultar dentro do campo */
 .ac-senha {
 	position: relative;

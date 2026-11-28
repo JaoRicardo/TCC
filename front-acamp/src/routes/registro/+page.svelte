@@ -7,6 +7,7 @@
 	import { atividadeDaInscricao, destinoSeguro, loginUrl } from "$lib/redirect";
 	import { dataParaIso, mascaraCpf, mascaraData, mascaraNome, mascaraTelefone } from "$lib/mascaras";
 	import AcessoLayout from "$lib/components/AcessoLayout.svelte";
+	import { SENHA_COM_ESPACO, senhaTemEspaco } from "$lib/senha";
 
 	// Veio do "Inscrever-se" de uma atividade: depois de criar a conta, já entra
 	// e volta para lá. Sem destino, segue o fluxo normal (vai para o login).
@@ -137,6 +138,11 @@
 		comErro = [];
 
 		if (marcarVazios(ETAPA_2)) return;
+		if (senhaTemEspaco(campos.password)) {
+			errorMessage = SENHA_COM_ESPACO;
+			comErro = ["password"];
+			return;
+		}
 		if (campos.password !== campos.password_confirmation) {
 			errorMessage = "As senhas não coincidem.";
 			comErro = ["password_confirmation"];
@@ -373,6 +379,7 @@
 								value={campos.password}
 								oninput={aoDigitar("password")}
 								aria-invalid={temErro("password")}
+								aria-describedby="senha-dica"
 							/>
 							<button
 								type="button"
@@ -383,6 +390,7 @@
 								{mostrarSenha ? "Ocultar" : "Mostrar"}
 							</button>
 						</div>
+						<span id="senha-dica" class="ac-dica-campo">Pelo menos 6 caracteres, sem espaços.</span>
 					</div>
 
 					<div class="ac-campo ac-largo">

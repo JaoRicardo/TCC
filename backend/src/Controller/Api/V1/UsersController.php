@@ -6,6 +6,7 @@ namespace App\Controller\Api\V1;
 use AllowDynamicProperties;
 use App\Controller\Api\ApiController;
 use App\Model\Table\UserChangeLogsTable;
+use App\Model\Table\UsersTable;
 use App\Service\JwtService;
 use App\Service\RetiradaDoSorteioService;
 use Cake\Http\Response;
@@ -259,7 +260,7 @@ class UsersController extends ApiController
             return $this->apiError('Não foi possível concluir esta ação.', 403);
         }
 
-        $senha = self::senhaFacilDeDitar();
+        $senha = self::senhaAleatoria();
         $user->password = $senha;
         $user->must_change_password = true;
         $user->temporary_password_at = new \DateTime();
@@ -290,20 +291,26 @@ class UsersController extends ApiController
         ];
     }
 
-    /** Palavra comum + hífen + 4 números, sem letras ou números que se confundem (l/I, 0/O, 1). */
-    private static function senhaFacilDeDitar(): string
-    {
-        $palavras = [
-            'Cedro', 'Barco', 'Ponte', 'Trigo', 'Manga', 'Serra', 'Cravo', 'Rocha', 'Prata', 'Campo',
-            'Verde', 'Pomba', 'Jarra', 'Tempo', 'Fruta', 'Nuvem', 'Mesa', 'Sapato', 'Porta', 'Vento',
-            'Arara', 'Banco', 'Cama', 'Dente', 'Feno', 'Gato', 'Morro', 'Neve', 'Pera', 'Ramo',
-        ];
-        $numeros = '';
-        for ($i = 0; $i < 4; $i++) {
-            $numeros .= (string)random_int(2, 9);
-        }
+    /** Caracteres da senha provisória: sem os que se confundem ao ler ou ditar (0/O/o, 1/l/I/i). */
+    private const CARACTERES_DA_SENHA = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
 
-        return $palavras[random_int(0, count($palavras) - 1)] . '-' . $numeros;
+    /**
+     * Senha provisória 100% aleatória (random_int é criptograficamente
+     * seguro): 10 caracteres, com pelo menos uma maiúscula, uma minúscula e um
+     * número, sem espaço.
+     */
+    private static function senhaAleatoria(int $tamanho = 10): string
+    {
+        $caracteres = self::CARACTERES_DA_SENHA;
+        $ultimo = strlen($caracteres) - 1;
+        do {
+            $senha = '';
+            for ($i = 0; $i < $tamanho; $i++) {
+                $senha .= $caracteres[random_int(0, $ultimo)];
+            }
+        } while (!preg_match('/[A-Z]/', $senha) || !preg_match('/[a-z]/', $senha) || !preg_match('/\d/', $senha));
+
+        return $senha;
     }
 
     /**
@@ -733,6 +740,9 @@ class UsersController extends ApiController
         }
         if (mb_strlen($nova) < 6) {
             return $this->apiError('A nova senha precisa ter pelo menos 6 caracteres.', 422);
+        }
+        if (UsersTable::senhaTemEspaco($nova)) {
+            return $this->apiError(UsersTable::SENHA_COM_ESPACO, 422);
         }
         if ($provisoria && password_verify($nova, (string)$user->password)) {
             return $this->apiError('Escolha uma senha diferente da senha provisória.', 422);

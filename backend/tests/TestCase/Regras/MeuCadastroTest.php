@@ -115,4 +115,34 @@ class MeuCadastroTest extends RegrasTestCase
         $this->assertResponseOk();
         $this->assertTrue(password_verify('novasenha', $this->fetchTable('Users')->get($this->pessoa->id)->password));
     }
+
+    public function testSenhaComEspacoERecusada(): void
+    {
+        // Na troca: espaço no meio, no começo/fim, só espaços e espaço "invisível".
+        foreach (['nova senha', ' novasenha', 'novasenha ', '      ', "nova\u{00A0}senha", "nova\tsenha"] as $nova) {
+            $this->autenticarComo($this->pessoa);
+            $this->post('/api/v1/users/me/senha', ['senha_atual' => 'senha123', 'nova_senha' => $nova]);
+            $this->assertResponseCode(422);
+            $this->assertSame('A senha não pode ter espaços.', $this->respostaJson()['error'] ?? null);
+        }
+        $this->assertTrue(password_verify('senha123', $this->fetchTable('Users')->get($this->pessoa->id)->password));
+
+        // No cadastro da conta também (6 espaços passariam no limite de 6).
+        foreach (['senha 123', '      '] as $senha) {
+            $this->post('/api/v1/users', [
+                'name' => 'João Pedro',
+                'cpf' => '52998224725',
+                'birthday' => '2000-01-01',
+                'sex' => 'M',
+                'marital_status_id' => $this->estadosCivis['Solteiro'],
+                'email' => 'joao.novo@exemplo.com',
+                'phone' => '66999998888',
+                'password' => $senha,
+                'password_confirmation' => $senha,
+            ]);
+            $this->assertResponseCode(422);
+            $this->assertSame('A senha não pode ter espaços.', $this->respostaJson()['errors']['password']['semEspacos']);
+        }
+        $this->assertSame(0, $this->fetchTable('Users')->find()->where(['cpf' => '52998224725'])->count());
+    }
 }

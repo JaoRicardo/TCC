@@ -12,6 +12,7 @@
 	import { destinoSeguro, loginUrl } from '$lib/redirect';
 	import CabecalhoSite from '$lib/components/CabecalhoSite.svelte';
 	import { trocarMinhaSenha } from '$lib/services/userService';
+	import { SENHA_COM_ESPACO, SENHA_MINIMO, senhaTemEspaco } from '$lib/senha';
 
 	$effect(() => {
 		if (!auth.isLoading && !auth.isAuthenticated) {
@@ -37,8 +38,12 @@
 	async function trocarSenha(e: SubmitEvent) {
 		e.preventDefault();
 		if (trocando) return;
-		if (novaSenha.length < 6) {
-			erro = 'A nova senha precisa ter pelo menos 6 caracteres.';
+		if (novaSenha.length < SENHA_MINIMO) {
+			erro = `A nova senha precisa ter pelo menos ${SENHA_MINIMO} caracteres.`;
+			return;
+		}
+		if (senhaTemEspaco(novaSenha)) {
+			erro = SENHA_COM_ESPACO;
 			return;
 		}
 		if (novaSenha !== confirmarSenha) {
@@ -137,7 +142,7 @@
 					<h2>Crie sua senha</h2>
 					<p class="nota">
 						Você entrou com uma senha provisória. Para continuar, crie uma senha só sua, com pelo menos 6
-						caracteres.
+						caracteres e sem espaços.
 					</p>
 				</div>
 				{@render camposNovaSenha()}
@@ -161,7 +166,7 @@
 			<form class="cartao" onsubmit={trocarSenha} novalidate>
 				<div class="cartao-cabeca">
 					<h2>Alterar senha</h2>
-					<p class="nota">Informe a senha que você usa hoje e escolha a nova, com pelo menos 6 caracteres.</p>
+					<p class="nota">Informe a senha que você usa hoje e escolha a nova, com pelo menos 6 caracteres e sem espaços.</p>
 				</div>
 
 				<div class="campo-grupo">

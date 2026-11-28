@@ -45,12 +45,23 @@ class SenhaProvisoriaTest extends RegrasTestCase
         $this->configRequest(['headers' => ['Authorization' => "Bearer {$token}", 'Accept' => 'application/json']]);
     }
 
-    public function testGeraSenhaFacilDeDitarQueSubstituiAAntiga(): void
+    public function testGeraSenhaAleatoriaQueSubstituiAAntiga(): void
     {
         $resposta = $this->gerarSenha($this->admin, $this->pessoa);
         $this->assertResponseOk();
         $senha = $resposta['data']['senha'];
-        $this->assertMatchesRegularExpression('/^[A-Z][a-z]+-[2-9]{4}$/', $senha);
+        // 10 caracteres aleatórios, sem os que se confundem (0 O o 1 l I i) e sem espaço.
+        $this->assertMatchesRegularExpression('/^[A-HJ-NP-Za-hj-km-np-z2-9]{10}$/', $senha);
+        $this->assertMatchesRegularExpression('/[A-Z]/', $senha);
+        $this->assertMatchesRegularExpression('/[a-z]/', $senha);
+        $this->assertMatchesRegularExpression('/\d/', $senha);
+
+        // Gerar de novo dá outra senha, e só a última vale.
+        $nova = $this->gerarSenha($this->admin, $this->pessoa)['data']['senha'];
+        $this->assertNotSame($senha, $nova);
+        $this->entrar($this->pessoa->cpf, $senha);
+        $this->assertResponseCode(401);
+        $senha = $nova;
 
         $this->entrar($this->pessoa->cpf, 'senha123');
         $this->assertResponseCode(401, 'A senha antiga deixa de funcionar na hora.');
