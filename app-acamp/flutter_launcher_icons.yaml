@@ -1,0 +1,14 @@
+# Ícone do app (dart run flutter_launcher_icons).
+# As imagens saem de ferramentas/gerar_imagens_icone.ps1.
+flutter_launcher_icons:
+  android: true
+  ios: false
+  # Androids antigos: o quadrado azul com o logo.
+  image_path: assets/icone/icone.png
+  # Android 8+: fundo azul e o logo por cima, que o sistema recorta no
+  # formato do aparelho (círculo, quadrado arredondado...).
+  adaptive_icon_background: "#1B2F5E"
+  adaptive_icon_foreground: assets/icone/frente.png
+  # A margem já está na imagem.
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 21

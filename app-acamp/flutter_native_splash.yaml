@@ -1,0 +1,14 @@
+# Abertura nativa: o que aparece no instante em que o app é aberto, antes do
+# Flutter desenhar (dart run flutter_native_splash:create). Depois dela vem a
+# abertura do próprio app (_Abertura em lib/main.dart), na mesma cor.
+flutter_native_splash:
+  color: "#1B2F5E"
+  image: assets/imagens/logo-asas.png
+  android: true
+  ios: false
+  web: false
+
+  # Android 12+ mostra a imagem recortada num círculo: usa o logo com margem.
+  android_12:
+    color: "#1B2F5E"
+    image: assets/icone/frente.png
