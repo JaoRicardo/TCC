@@ -51,7 +51,7 @@
 		return consulta.conta === null;
 	});
 	const SEM_CONTA =
-		'Este CPF não tem conta no sistema. Pela LGPD, só dá para cadastrar a participação depois que a pessoa criar a conta no site.';
+		'Este CPF não tem conta. A pessoa precisa se cadastrar no site antes.';
 
 	function mascararCpf(valor: string): string {
 		const d = valor.replace(/\D/g, '').slice(0, 11);
@@ -251,9 +251,7 @@
 	<div class="cabeca">
 		<h1 class="fm-h1">Participações anteriores</h1>
 		<p class="fm-sub">
-			Quem já foi campista antes do sistema. A pessoa precisa ter conta no site: pela LGPD, o CPF de quem não se cadastrou não
-			pode ser guardado nem usado. Com a participação cadastrada, o sistema não deixa repetir como campista na categoria e libera
-			servir.
+			Quem já foi campista antes do sistema. Só para quem tem conta no site.
 		</p>
 	</div>
 
@@ -266,7 +264,7 @@
 			<div class="centro" role="alert">
 				<span class="erro-icone" aria-hidden="true">!</span>
 				<p class="centro-titulo">Não foi possível carregar as participações.</p>
-				<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+				<p class="centro-texto">Verifique a conexão.</p>
 				<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregar}>Tentar novamente</button>
 			</div>
 		</section>
@@ -406,7 +404,7 @@
 			</div>
 
 			{#if participacoes.length === 0}
-				<p class="vazio">Nenhuma participação cadastrada ainda. Comece pelo CPF, no quadro acima.</p>
+				<p class="vazio">Nenhuma participação cadastrada.</p>
 			{:else if filtradas.length === 0}
 				<p class="vazio">Nada encontrado com essa busca.</p>
 			{:else}

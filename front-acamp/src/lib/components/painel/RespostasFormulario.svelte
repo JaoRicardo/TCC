@@ -211,7 +211,7 @@
 			aplicar(res.data);
 			goto(`?atividade=${atividadeId}`, { replaceState: true, noScroll: true, keepFocus: true });
 		} catch {
-			avisar('Não foi possível carregar as respostas. Verifique sua conexão.');
+			avisar('Não foi possível carregar as respostas. Tente de novo.');
 		} finally {
 			trocando = false;
 		}
@@ -521,7 +521,7 @@
 			await recarregar(p.inscricao_id);
 			abrirZap(p, 'correcao', motivo.trim(), ateIso);
 		} catch {
-			erroAcao = 'Não foi possível pedir a correção. Verifique sua conexão e tente de novo.';
+			erroAcao = 'Não foi possível pedir a correção. Tente de novo.';
 		} finally {
 			ocupado = false;
 		}
@@ -541,7 +541,7 @@
 			await recarregar(p.inscricao_id);
 			abrirZap(p, 'cancelar', motivo.trim(), null);
 		} catch {
-			erroAcao = 'Não foi possível cancelar. Verifique sua conexão e tente de novo.';
+			erroAcao = 'Não foi possível cancelar. Tente de novo.';
 		} finally {
 			ocupado = false;
 		}
@@ -555,9 +555,9 @@
 				return;
 			}
 			await recarregar(p.inscricao_id);
-			avisar('Pedido de correção desfeito. A situação volta a Formulário Enviado.');
+			avisar('Pedido de correção desfeito.');
 		} catch {
-			avisar('Não foi possível desfazer o pedido. Verifique sua conexão e tente de novo.');
+			avisar('Não foi possível desfazer o pedido. Tente de novo.');
 		}
 	}
 
@@ -573,7 +573,7 @@
 		acao = null;
 		if (de === 'correcao') avisar('Correção pedida.');
 		else if (de === 'cancelar')
-			avisar(cabecalho?.evento ? 'Inscrição cancelada. A vaga voltou para as inscrições.' : 'Inscrição cancelada. A vaga foi para “Chamar próximo”.');
+			avisar('Inscrição cancelada.');
 	}
 
 	/** Responsável (nome e telefone) pelas respostas do formulário, se ele pergunta. */
@@ -755,7 +755,7 @@
 		<section class="fm-cartao fm-centro" role="alert">
 			<span class="fm-erro-icone">!</span>
 			<p class="fm-centro-titulo">Não foi possível carregar as respostas.</p>
-			<p class="fm-sub">Verifique sua conexão com a internet e tente novamente.</p>
+			<p class="fm-sub">Verifique a conexão.</p>
 			<div class="acoes-linha">
 				<a class="fm-btn fm-btn--contorno fm-btn--grande" href="/admin/formularios">Voltar para a lista</a>
 				<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregar}>Tentar novamente</button>
@@ -777,8 +777,8 @@
 		{#if dados.edicoes.length === 0}
 			{@render vazio(
 				cabecalho.evento
-					? 'Nenhum evento usa este formulário ainda. Escolha o formulário em Criar/Editar Evento.'
-					: 'Ainda não há nenhum acampamento desta categoria cadastrado, então não há respostas para mostrar.'
+					? 'Nenhum evento usa este formulário.'
+					: 'Nenhum acampamento desta categoria.'
 			)}
 		{:else}
 			<!-- ─── Filtro da edição ─── -->
@@ -810,7 +810,7 @@
 					</div>
 				</div>
 				<p class="aviso-saude">
-					Estas respostas têm dados de saúde. Use só para cuidar dos participantes e não repasse para fora da equipe.
+					Dados de saúde: não repasse para fora da equipe.
 				</p>
 				{#if outroFormulario}
 					<a class="fm-link outro-tipo nao-imprimir" href={enderecoDasRespostas(outroFormulario.alvo, dados.atividade_id ?? undefined)}>
@@ -836,14 +836,14 @@
 			</div>
 
 			{#if perguntas.length === 0 && visao !== 'pendentes'}
-				{@render vazio('Este formulário não tem perguntas. Monte as perguntas na aba Perguntas.')}
+				{@render vazio('Este formulário não tem perguntas.')}
 			{:else if fichas.length === 0 && visao !== 'pendentes'}
 				{@render vazio(
 					ativas.length
 						? `Ninguém enviou o formulário ${ondeFalta()} ainda. ${ativas.length} ${ativas.length === 1 ? 'pessoa precisa' : 'pessoas precisam'} enviar: veja em Pendentes.`
 						: cabecalho.evento
 							? 'Ninguém se inscreveu neste evento ainda.'
-							: 'Ninguém foi sorteado, indicado ou chamado como suplente neste acampamento ainda.'
+							: 'Ninguém com vaga ainda.'
 				)}
 			{:else if visao === 'resumo'}
 				<!-- ─── Resumo ─── -->
@@ -891,7 +891,7 @@
 									{enviaramArquivo} de {enviaram.length} enviaram{q.is_required ? '' : ' (opcional)'}.
 									{#if q.is_required && enviaramArquivo < enviaram.length}
 										{enviaram.length - enviaramArquivo}
-										{enviaram.length - enviaramArquivo === 1 ? 'enviou' : 'enviaram'} o formulário antes de esta pergunta existir.
+										{enviaram.length - enviaramArquivo === 1 ? 'enviou' : 'enviaram'} antes de a pergunta existir.
 									{/if}
 								</span>
 							{:else}
@@ -1208,7 +1208,7 @@
 				<!-- ─── Pendentes ─── -->
 				{#if pendentes.length === 0}
 					{@render vazio(
-						ativas.length ? 'Todos já enviaram o formulário e não há correção pedida.' : `Ninguém precisa enviar o formulário ${ondeFalta()} ainda.`
+						ativas.length ? 'Todos já enviaram.' : `Ninguém precisa enviar ${ondeFalta()} ainda.`
 					)}
 				{:else}
 					<div class="fm-aviso fm-aviso--ambar">
@@ -1224,13 +1224,10 @@
 							{:else if dados.prazo}
 								{situacaoDoPrazo}.
 							{:else}
-								Este acampamento ainda não tem prazo para o formulário.
+								Sem prazo para o formulário.
 							{/if}
 							{#if comCorrecao}
-								Quem está com correção pedida tem até o prazo da correção: se não corrigir até lá, a inscrição é
-								<strong>recusada na hora</strong>{cabecalho.evento
-									? ' e a vaga volta para as inscrições.'
-									: ' e a vaga vai para “Chamar próximo”.'}
+								Correção não feita no prazo: a inscrição é <strong>recusada</strong>.
 							{/if}
 						</span>
 					</div>
@@ -1304,7 +1301,7 @@
 		<div class="janela-cabeca">
 			<h2 id="t-correcao" class="fm-janela-titulo">Pedir correção a {p.nome}</h2>
 			<p class="fm-sub">
-				A inscrição continua com a vaga. O formulário volta a ficar aberto para {quem} corrigir e enviar de novo.
+				A vaga continua. O formulário reabre para {quem} corrigir.
 			</p>
 		</div>
 		<label class="janela-campo">
@@ -1314,7 +1311,7 @@
 				rows="3"
 				maxlength="1000"
 				data-foco-inicial
-				placeholder="Ex: A foto do documento ficou cortada. Envie de novo mostrando a frente inteira."
+				placeholder="Ex.: a foto do documento ficou cortada."
 				bind:value={motivo}
 			></textarea>
 			<span class="janela-ajuda">{quem} vai ler este texto no site.</span>
@@ -1345,7 +1342,7 @@
 			</div>
 			<span class="janela-ajuda">
 				{marcadas.length === 0 ? 'Nenhuma marcada.' : marcadas.length === 1 ? '1 marcada.' : `${marcadas.length} marcadas.`}
-				As marcadas aparecem em destaque para a pessoa, mas ela pode mudar qualquer resposta.
+				A pessoa pode mudar qualquer resposta.
 			</span>
 		</div>
 		<label class="janela-campo">
@@ -1363,10 +1360,10 @@
 			/>
 			{#if prazoDoFormularioVencido && dados?.prazo}
 				<div class="fm-aviso fm-aviso--ambar fm-aviso--pequeno">
-					<span>O prazo do formulário terminou em {diaEMes(dados.prazo)}. Escolha até quando {quem} pode corrigir.</span>
+					<span>O prazo do formulário venceu em {diaEMes(dados.prazo)}. Escolha um novo.</span>
 				</div>
 			{:else}
-				<span class="janela-ajuda">É o prazo do formulário. Se quiser, dê mais tempo.</span>
+				<span class="janela-ajuda">Prazo do formulário.</span>
 			{/if}
 			{#if corrigirAte.length === 10 && ateInvalida}
 				<span class="fm-erro-linha" role="alert">
@@ -1380,9 +1377,7 @@
 		</label>
 		<div class="fm-aviso fm-aviso--azul fm-aviso--pequeno">
 			<span>
-				Se {quem} não corrigir até {ateTexto}, a inscrição é <strong>recusada na hora</strong>{cabecalho?.evento
-					? ' e a vaga volta para as inscrições.'
-					: ' e a vaga vai para “Chamar próximo”.'}
+				Sem correção até {ateTexto}, a inscrição é <strong>recusada</strong>.
 			</span>
 		</div>
 		{#if erroAcao}<p class="fm-erro-linha" role="alert">{erroAcao}</p>{/if}
@@ -1419,21 +1414,21 @@
 				rows="3"
 				maxlength="1000"
 				data-foco-inicial
-				placeholder="Ex: A família avisou que ele não vai poder ir."
+				placeholder="Ex.: avisou que não vai poder ir."
 				bind:value={motivo}
 			></textarea>
 			<span class="janela-ajuda">{quem} vai ler este texto no site.</span>
 		</label>
 		<ul class="fm-janela-lista">
 			{#if cabecalho?.evento}
-				<li>A vaga volta a ficar disponível para novas inscrições.</li>
+				<li>A vaga volta para as inscrições.</li>
 			{:else}
-				<li>A vaga fica livre e entra em “Chamar próximo”, em Inscritos e Sorteios, com o motivo “Cancelada pela organização”.</li>
+				<li>A vaga vai para “Chamar próximo”.</li>
 			{/if}
 			{#if p.conjuge && !cabecalho?.evento}
-				<li>A inscrição de <strong>{p.conjuge}</strong> também é cancelada: no casal, a vaga é dos dois.</li>
+				<li>A inscrição de <strong>{p.conjuge}</strong> (cônjuge) também é cancelada.</li>
 			{/if}
-			<li>{quem} vê no site: “Inscrição cancelada pela organização”, com o motivo.</li>
+			<li>{quem} vê o motivo no site.</li>
 			<li><strong class="texto-perigo">Essa ação não pode ser desfeita.</strong></li>
 		</ul>
 		{#if erroAcao}<p class="fm-erro-linha" role="alert">{erroAcao}</p>{/if}
@@ -1460,7 +1455,7 @@
 			<h2 id="t-zap" class="fm-janela-titulo">{a.de === 'correcao' ? 'Correção pedida' : 'Inscrição cancelada'}</h2>
 		</div>
 		<p class="zap-texto">
-			{primeiroNome(a.p.nome)} vê isso quando entrar no site. Para avisar agora, mande esta mensagem pelo WhatsApp.
+			Para avisar {primeiroNome(a.p.nome)} agora, mande pelo WhatsApp.
 		</p>
 		<fieldset class="zap-para">
 			<legend class="janela-rotulo">Enviar para</legend>

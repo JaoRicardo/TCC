@@ -155,7 +155,7 @@
 		const r = await acao();
 		enviando = false;
 		if (!r.ok) {
-			erroJanela = r.error && r.status !== 0 ? `Não foi possível ${acaoTexto}: ${r.error}` : `Não foi possível ${acaoTexto}. Nada mudou: tente de novo.`;
+			erroJanela = r.error && r.status !== 0 ? `Não foi possível ${acaoTexto}: ${r.error}` : `Não foi possível ${acaoTexto}. Tente de novo.`;
 			return;
 		}
 		janela = null;
@@ -169,7 +169,7 @@
 		s.actual_vacancies = vagas;
 		const r = await mudarVagas(atividadeId, s.id, vagas);
 		if (!r.ok) {
-			mostrarAviso(`Não foi possível mudar as vagas ${da(s.sector_name)}. Nada mudou: tente de novo.`, true);
+			mostrarAviso(`Não foi possível mudar as vagas ${da(s.sector_name)}. Tente de novo.`, true);
 			await carregar(false);
 		}
 	}
@@ -178,7 +178,7 @@
 		if (s.id === null) return;
 		const r = await mudarLideranca(atividadeId, s.id, p.user_id, lider);
 		if (!r.ok) {
-			mostrarAviso('Não foi possível mudar a liderança. Nada mudou: tente de novo.', true);
+			mostrarAviso('Não foi possível mudar a liderança. Tente de novo.', true);
 			return;
 		}
 		await carregar(false);
@@ -219,7 +219,7 @@
 	<section class="centro" role="alert">
 		<span class="icone-erro" aria-hidden="true">!</span>
 		<p class="centro-titulo">Não foi possível carregar a equipe.</p>
-		<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+		<p class="centro-texto">Verifique a conexão.</p>
 		<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={() => carregar()}>Tentar novamente</button>
 	</section>
 {:else if equipe && poderes}
@@ -229,8 +229,7 @@
 				{#if sorteioFeito}
 					O sorteio de servos foi feito{equipe.sorteio.feito_em ? ` em ${dataBr(equipe.sorteio.feito_em)}` : ''}.
 				{:else}
-					O sorteio de servos ainda não foi feito{equipe.sorteio.previsto ? ` (previsto para ${dataBr(equipe.sorteio.previsto)})` : ''}. Ele só completa as
-					vagas que faltarem em cada setor.
+					O sorteio de servos ainda não foi feito{equipe.sorteio.previsto ? ` (previsto para ${dataBr(equipe.sorteio.previsto)})` : ''}.
 				{/if}
 			</span>
 			<a href="/admin/inscricoes/{atividadeId}?aba=servos" class="ins-acao2">Ver o sorteio de servos</a>
@@ -238,8 +237,7 @@
 		{#if sorteioFeito}
 			<p class="ins-aviso amb">
 				<span
-					><strong>O sorteio já foi feito.</strong> Mudar vagas ou pessoas aqui não refaz o sorteio. Quem você põe à mão conta como indicação e
-					continua se o sorteio for refeito.</span
+					><strong>O sorteio já foi feito.</strong> Mudar aqui não refaz o sorteio.</span
 				>
 			</p>
 		{/if}
@@ -250,7 +248,7 @@
 			<div class="eq-geral">
 				<span class="eq-geral-titulo">
 					<strong>Servo geral</strong>
-					<span>Coordena a equipe toda. Não fica em setor.</span>
+					<span>Coordena a equipe toda.</span>
 				</span>
 				{#each equipe.servo_geral as g (g.user_id)}
 					<span class="eq-geral-pessoa">
@@ -268,7 +266,7 @@
 			</div>
 
 			{#if equipe.meu_papel.so_minha_equipe}
-				<p class="ins-aviso azul"><span>Aqui aparece só a sua equipe. A organização e os líderes cuidam da montagem.</span></p>
+				<p class="ins-aviso azul"><span>Aqui aparece só a sua equipe.</span></p>
 			{/if}
 
 			{#if lig.length === 0}
@@ -334,7 +332,7 @@
 				{semInscritos}
 				textoBotao={textoBotaoBanco}
 				comFiltros={!noSite}
-				subtitulo={noSite ? 'Inscritos como servo que ainda não estão em nenhum setor.' : undefined}
+				subtitulo={noSite ? 'Servos ainda sem setor.' : undefined}
 				onpor={(pessoa) => abrir({ tipo: 'por', setor: null, pessoa })}
 			/>
 		{/if}
@@ -467,9 +465,9 @@
 	{@const p = janela.pessoa}
 	<Janela idTitulo="t-tirar" largura={580} faixa="#9B2C2C" alerta travada={enviando} onfechar={fechar}>
 		<h2 id="t-tirar" class="fm-janela-titulo">Tirar {p.nome} da equipe?</h2>
-		<p class="eq-texto">Sai {da(s.sector_name)} e volta para o banco de servos. A inscrição continua.</p>
+		<p class="eq-texto">Sai {da(s.sector_name)} e volta para o banco de servos.</p>
 		{#if p.sorteado}
-			<p class="ins-aviso amb"><span>Foi sorteado(a): passa para “Não sorteado” no quadro do sorteio, e a vaga fica aberta.</span></p>
+			<p class="ins-aviso amb"><span>Foi sorteado(a): a vaga fica aberta.</span></p>
 		{/if}
 		{#if p.lider}<p class="ins-aviso amb"><span>É líder: {oA(s.sector_name)} fica sem líder.</span></p>{/if}
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}
@@ -504,10 +502,9 @@
 		{/if}
 		<p class="eq-texto eq-texto--menor">
 			{#if s.default_vacancies !== null}
-				O setor continua no modelo {da(categoria)} e não volta sozinho para este acampamento. Para ligá-lo de novo, use “Do modelo {da(categoria)},
-				fora deste acampamento”.
+				Para ligá-lo de novo, use “Do modelo {da(categoria)}, fora deste acampamento”.
 			{:else}
-				O setor não está no modelo {da(categoria)}: depois de tirado, só volta se for posto no modelo.
+				O setor não está no modelo {da(categoria)}: só volta se entrar nele.
 			{/if}
 		</p>
 		{#if n > 0}
@@ -538,7 +535,7 @@
 			<label for="vagas-ligar">Vagas</label>
 			<input id="vagas-ligar" type="number" min="0" class="fm-campo" bind:value={vagasLigar} />
 		</div>
-		<p class="ins-ajuda">Começa com as vagas do modelo {da(categoria)}. Mudar aqui vale só para este acampamento.</p>
+		<p class="ins-ajuda">Vale só para este acampamento.</p>
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" onclick={fechar} disabled={enviando}>Cancelar</button>
@@ -556,7 +553,7 @@
 	<Janela idTitulo="t-geral" largura={620} faixa="linear-gradient(90deg,#1B2F5E,#B69E55)" travada={enviando} onfechar={fechar}>
 		<h2 id="t-geral" class="fm-janela-titulo">Designar servo geral</h2>
 		<p class="eq-texto eq-texto--menor">
-			O servo geral coordena a equipe toda e pode pôr líderes e servos em qualquer setor. Pode haver mais de um.
+			Coordena a equipe toda. Pode haver mais de um.
 		</p>
 		<div class="eq-busca eq-busca--grande">
 			<input type="search" aria-label="Buscar no banco" class="fm-campo" placeholder="Buscar por nome ou CPF" bind:value={buscaJanela} />
@@ -575,7 +572,7 @@
 			{/each}
 		</div>
 		<p class="ins-aviso azul">
-			<span>Só aparecem pessoas do banco. Quem já está num setor precisa sair dele antes: servo geral não fica em setor.</span>
+			<span>Só pessoas do banco (sem setor).</span>
 		</p>
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}
 		<div class="fm-janela-acoes">
@@ -597,7 +594,7 @@
 	{@const p = janela.pessoa}
 	<Janela idTitulo="t-tirar-geral" largura={560} faixa="#9B2C2C" alerta travada={enviando} onfechar={fechar}>
 		<h2 id="t-tirar-geral" class="fm-janela-titulo">Tirar {p.nome} de servo geral?</h2>
-		<p class="eq-texto">Deixa de coordenar a equipe e volta para o banco de servos.</p>
+		<p class="eq-texto">Volta para o banco de servos.</p>
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" data-foco-inicial onclick={fechar} disabled={enviando}>Cancelar</button>

@@ -89,7 +89,7 @@
 			desativando = false;
 			ondesativado?.();
 		} catch {
-			erroDesativar = 'Não foi possível desativar a conta. Verifique sua conexão e tente de novo.';
+			erroDesativar = 'Não foi possível desativar a conta. Tente de novo.';
 		} finally {
 			desativando = false;
 		}
@@ -113,7 +113,7 @@
 				marcadas = res.ativas ?? [];
 			}
 		} catch {
-			erroPermissoes = 'Não foi possível carregar as permissões. Verifique sua conexão e tente de novo.';
+			erroPermissoes = 'Não foi possível carregar as permissões. Tente de novo.';
 		}
 		estadoModal = 'normal';
 	});
@@ -209,7 +209,7 @@
 			estadoModal = 'normal';
 			onpermissoes?.(res.ativas ?? []);
 		} catch {
-			erroPermissoes = 'Não foi possível salvar as permissões. Verifique sua conexão e tente de novo.';
+			erroPermissoes = 'Não foi possível salvar as permissões. Tente de novo.';
 			estadoModal = 'normal';
 		}
 	}
@@ -334,10 +334,10 @@
 				{#if estadoModal !== 'carregando' && itensModal.length && marcadas.length === 0}
 					<div class="aviso-ambar" role="status">
 						<span class="aviso-ponto"></span>
-						<span>Sem nenhuma tela marcada, <strong>{alvo.name.split(' ')[0]}</strong> deixa de entrar no painel e passa a ser só participante.</span>
+						<span>Sem nenhuma tela, <strong>{alvo.name.split(' ')[0]}</strong> sai do painel.</span>
 					</div>
 				{:else}
-					<span class="perm-dica">Se nenhuma tela ficar marcada, a pessoa deixa de entrar no painel e passa a ser só participante.</span>
+					<span class="perm-dica">Sem nenhuma tela, a pessoa sai do painel.</span>
 				{/if}
 				<div class="janela-botoes">
 					<button type="button" class="btn btn--contorno btn--grande" onclick={fechar} disabled={estadoModal === 'salvando'}>Cancelar</button>

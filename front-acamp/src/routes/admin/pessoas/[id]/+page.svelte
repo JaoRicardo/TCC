@@ -317,7 +317,7 @@
 			errosServidor = novos;
 			outraConta = res.outraConta ?? null;
 		} else {
-			erroSalvar = 'Não foi possível salvar. Verifique sua conexão e tente de novo.';
+			erroSalvar = 'Não foi possível salvar. Tente de novo.';
 		}
 	}
 
@@ -343,7 +343,7 @@
 				mostrarErros(res, enviado);
 			}
 		} catch {
-			erroSalvar = 'Não foi possível salvar. Verifique sua conexão e tente de novo.';
+			erroSalvar = 'Não foi possível salvar. Tente de novo.';
 		} finally {
 			conferindo = false;
 		}
@@ -371,7 +371,7 @@
 			}
 		} catch {
 			if (modal === 'conferir') modal = null;
-			erroSalvar = 'Não foi possível salvar. Verifique sua conexão e tente de novo.';
+			erroSalvar = 'Não foi possível salvar. Tente de novo.';
 		} finally {
 			salvando = false;
 		}
@@ -428,7 +428,7 @@
 			copiou = false;
 			modal = 'senhaGerada';
 		} catch {
-			erroSenha = 'Não foi possível gerar a senha. Verifique sua conexão e tente de novo.';
+			erroSenha = 'Não foi possível gerar a senha. Tente de novo.';
 		} finally {
 			gerandoSenha = false;
 		}
@@ -489,7 +489,7 @@
 			if (res.registro) registroCompleto = res.registro.lista;
 			else avisar(res.error ?? 'Não foi possível carregar o registro.');
 		} catch {
-			avisar('Não foi possível carregar o registro. Verifique sua conexão.');
+			avisar('Não foi possível carregar o registro. Tente de novo.');
 		} finally {
 			carregandoRegistro = false;
 		}
@@ -592,7 +592,7 @@
 		<section class="fm-cartao centro" role="alert">
 			<span class="centro-icone">!</span>
 			<p class="centro-titulo">Não foi possível abrir a ficha.</p>
-			<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+			<p class="centro-texto">Verifique a conexão.</p>
 			<div class="centro-botoes">
 				<a href={voltarPara} class="fm-btn fm-btn--contorno fm-btn--grande">Voltar para a lista</a>
 				<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregar}>Tentar novamente</button>
@@ -602,7 +602,7 @@
 		<section class="fm-cartao centro">
 			<div class="centro-arco"><img src={logoAsas} alt="" /></div>
 			<p class="centro-titulo">A conta de {orig.nome} foi desativada.</p>
-			<p class="centro-texto">Ela some da lista e não consegue mais entrar no site com este CPF.</p>
+			<p class="centro-texto">Ela não consegue mais entrar no site.</p>
 			<a href={voltarPara} class="fm-btn fm-btn--ouro fm-btn--grande">Voltar para Pessoas e acessos</a>
 		</section>
 	{:else if estado === 'naoEncontrada'}
@@ -648,7 +648,7 @@
 				<section class="fm-cartao cartao" aria-labelledby="t-dados">
 					<div>
 						<h2 id="t-dados" class="h2">Dados pessoais</h2>
-						<p class="sub">As alterações daqui e do Endereço só valem depois de “Salvar alterações”.</p>
+						
 					</div>
 					<div class="grade">
 						<div class="fld cheio">
@@ -671,7 +671,7 @@
 							{@render rotulo('cpf', 'f-cpf')}
 							{#if cpfTravado}
 								<div class="lido num" id="f-cpf">{f.cpf}</div>
-								<p class="ajuda">Esta pessoa usa o painel. Para corrigir o CPF, fale com quem cuida das permissões.</p>
+								<p class="ajuda">Pessoa do painel: só quem cuida das permissões corrige o CPF.</p>
 							{:else}
 								<input
 									id="f-cpf"
@@ -747,8 +747,6 @@
 							</div>
 							{#if erros.sexo}
 								{@render erroDo('sexo')}
-							{:else}
-								<p class="ajuda">Os sorteios têm vagas separadas por sexo.</p>
 							{/if}
 						</div>
 
@@ -770,8 +768,6 @@
 							</select>
 							{#if erros.civil}
 								{@render erroDo('civil')}
-							{:else}
-								<p class="ajuda">Conta para a categoria Casais.</p>
 							{/if}
 						</div>
 
@@ -817,7 +813,7 @@
 					<div class="cartao-topo">
 						<div>
 							<h2 id="t-end" class="h2">Endereço</h2>
-							<p class="sub">Só quem mora em Primavera do Leste ou Poxoréu participa dos sorteios dos acampamentos. A indicação vale para qualquer cidade.</p>
+							<p class="sub">Só Primavera do Leste e Poxoréu entram nos sorteios.</p>
 						</div>
 						{#if naArea(f.cidade)}
 							<span class="pill ok"><i></i>Participa dos sorteios</span>
@@ -863,8 +859,7 @@
 						<div class="aviso av-amb">
 							<i></i>
 							<span>
-								Com a cidade nova, {primeiro} fica <strong>fora da área dos sorteios</strong>. Ao salvar, as inscrições
-								que aguardam sorteio saem do sorteio.
+								Com a cidade nova, {primeiro} <strong>sai dos sorteios</strong> que ainda não foram feitos.
 							</span>
 						</div>
 					{/if}
@@ -876,21 +871,21 @@
 				<section class="fm-cartao cartao cartao--conta" aria-labelledby="t-conta">
 					<div>
 						<h2 id="t-conta" class="h2">Acesso à conta</h2>
-						<p class="sub">Estas ações valem na hora, sem precisar salvar.</p>
+						<p class="sub">Valem na hora.</p>
 					</div>
 					<div class="linhas">
 						<div class="linha">
 							<span class="rot">Senha</span>
 							{#if voce}
-								<p class="ajuda ajuda--16">Para trocar a sua própria senha, use “Meu cadastro” no site.</p>
+								<p class="ajuda ajuda--16">Troque a sua senha em “Meu cadastro”.</p>
 							{:else if cpfTravado}
-								<p class="ajuda ajuda--16">Esta pessoa usa o painel. Para gerar uma senha nova, fale com quem cuida das permissões.</p>
+								<p class="ajuda ajuda--16">Pessoa do painel: só quem cuida das permissões gera senha.</p>
 							{:else}
 								{#if ficha.senha_provisoria_em}
 									<span class="pill esp sozinho"><i></i>Senha provisória gerada em {diaEHora(ficha.senha_provisoria_em)}</span>
-									<p class="ajuda">{primeiro} vai ter que criar uma senha própria no primeiro acesso.</p>
+									<p class="ajuda">{primeiro} cria uma senha própria no primeiro acesso.</p>
 								{:else}
-									<p class="ajuda ajuda--16">A pessoa esqueceu a senha? Gere uma senha provisória e passe para ela.</p>
+									<p class="ajuda ajuda--16">Para quem esqueceu a senha.</p>
 								{/if}
 								<button type="button" class="fm-btn fm-btn--contorno sozinho" onclick={abrirSenha}>
 									{ficha.senha_provisoria_em ? 'Gerar outra senha provisória' : 'Gerar senha provisória'}
@@ -923,10 +918,10 @@
 								<p class="ajuda" id="nao-desativa">
 									{voce
 										? 'É a sua conta: não dá para desativar.'
-										: 'É a única pessoa que cuida das permissões. Dê essa permissão a outra pessoa antes de desativar.'}
+										: 'É a única que cuida das permissões. Passe essa permissão a outra pessoa antes.'}
 								</p>
 							{:else}
-								<p class="ajuda ajuda--16">A pessoa some da lista e não consegue mais entrar no site.</p>
+								<p class="ajuda ajuda--16">Ela não consegue mais entrar no site.</p>
 								<button type="button" class="fm-btn fm-btn--perigo sozinho" onclick={() => (modal = 'desativar')}>
 									Desativar conta
 								</button>
@@ -939,8 +934,7 @@
 					<div>
 						<h2 id="t-insc" class="h2">Inscrições</h2>
 						<p class="sub">
-							Só para consulta. Corrigir nascimento, sexo ou cidade pode tirar do sorteio as inscrições que ainda
-							aguardam sorteio.
+							Só para consulta.
 						</p>
 					</div>
 					{#if inscricoes === null}
@@ -993,7 +987,7 @@
 			<div class="barra" role="region" aria-label="Alterações não salvas">
 				{#if conflito}
 					<span class="err err--barra" role="alert">
-						<i>!</i>Esta ficha foi alterada por outra pessoa. Recarregue para ver a versão nova antes de salvar.
+						<i>!</i>Outra pessoa alterou esta ficha. Recarregue antes de salvar.
 					</span>
 					<div class="barra-botoes">
 						<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregar}>Recarregar</button>
@@ -1071,7 +1065,7 @@
 					<span>
 						{voce
 							? `Você vai passar a entrar no site com o CPF ${f.cpf}.`
-							: `${primeiro} passa a entrar no site com o CPF ${f.cpf}. O CPF antigo deixa de funcionar. Avise a pessoa.`}
+							: `${primeiro} passa a entrar com o CPF ${f.cpf}. Avise a pessoa.`}
 					</span>
 				</div>
 			{/if}
@@ -1104,10 +1098,7 @@
 				<div class="aviso av-azul"><i></i><span>Nenhuma inscrição aguardando sorteio é afetada.</span></div>
 			{/if}
 			{#if mexeNoSorteio && previa.ja_sorteadas}
-				<p class="ajuda ajuda--16">
-					Inscrições já sorteadas, de suplente ou com formulário enviado continuam como estão. Se for preciso mudar
-					alguma, use Inscritos e Sorteios.
-				</p>
+				<p class="ajuda ajuda--16">Inscrições já sorteadas não mudam.</p>
 			{/if}
 		</div>
 
@@ -1126,7 +1117,7 @@
 	<Janela idTitulo="t-sair" largura={580} faixa="linear-gradient(90deg,#C08A1E,#B69E55)" onfechar={() => (modal = null)}>
 		<h2 id="t-sair" class="fm-janela-titulo">Sair sem salvar?</h2>
 		<p class="janela-texto">
-			Você alterou {quantosDados} na ficha de {curto}: {listaAlterados}. Se sair agora, essas alterações se perdem.
+			Você alterou {quantosDados}: {listaAlterados}. Se sair, as alterações se perdem.
 		</p>
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--perigo fm-btn--grande" onclick={sairSemSalvar}>Sair sem salvar</button>
@@ -1142,8 +1133,8 @@
 		<h2 id="t-senha" class="fm-janela-titulo">Gerar senha provisória para {curto}?</h2>
 		<ul class="fm-janela-lista">
 			<li>A senha atual de {primeiro} deixa de funcionar na hora.</li>
-			<li>Você vai ver a senha nova <strong>uma única vez</strong>, para passar para a pessoa.</li>
-			<li>No primeiro acesso, {primeiro} vai ter que criar uma senha própria.</li>
+			<li>A senha nova aparece <strong>uma vez só</strong>.</li>
+			<li>{primeiro} cria uma senha própria no primeiro acesso.</li>
 		</ul>
 		{#if erroSenha}
 			<p class="err" role="alert"><i>!</i>{erroSenha}</p>
@@ -1175,8 +1166,8 @@
 			<i></i><span><strong>Esta senha não aparece de novo.</strong> Copie ou anote antes de fechar.</span>
 		</div>
 		<ul class="fm-janela-lista lista-16">
-			<li>Passe só para a própria pessoa, de preferência pessoalmente ou pelo WhatsApp dela: {orig.tel}.</li>
-			<li>Ela entra com o CPF {orig.cpf} e esta senha. Logo em seguida, o site pede para ela criar uma senha própria.</li>
+			<li>Passe só para a própria pessoa ({orig.tel}).</li>
+			<li>Ela entra com o CPF {orig.cpf} e esta senha, e depois cria uma própria.</li>
 		</ul>
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={fecharSenhaGerada}>Já passei a senha, fechar</button>

@@ -99,9 +99,9 @@
 
 	const legenda = $derived.by(() => {
 		const c = selecionada;
-		if (!c) return 'Clique numa categoria para ver onde quem foi campista nela pode servir.';
+		if (!c) return 'Clique numa categoria para ver onde se pode servir.';
 		if (c.naEscada) return `Quem foi campista no ${c.nome} pode servir ${textoPodeServirEm(c, categorias)}.`;
-		return `${c.nome} fica fora da escada: quem foi campista nela só serve nela.`;
+		return `${c.nome} está fora da escada: quem foi campista nela só serve nela.`;
 	});
 
 	function estadoDaLinha(c: CategoriaDaLista, i: number, naEscada: boolean): 'livre' | 'sel' | 'serve' | 'apagada' {
@@ -180,7 +180,7 @@
 			erroJanela =
 				r.codigo === 'ja_teve_acampamento' && r.error
 					? r.error
-					: 'Não foi possível concluir. Verifique sua conexão com a internet e tente novamente.';
+					: 'Não foi possível concluir. Tente de novo.';
 			return;
 		}
 		tirando = null;
@@ -194,7 +194,7 @@
 		// Sem degrau: volta no mesmo lugar.
 		const r = await desarquivarCategoria(c.id);
 		if (!r.ok) {
-			avisar('Não foi possível reativar. Verifique sua conexão com a internet e tente novamente.', { erro: true });
+			avisar('Não foi possível reativar. Tente de novo.', { erro: true });
 			return;
 		}
 		await carregar();
@@ -215,13 +215,13 @@
 	const efeitoReativar = $derived.by(() => {
 		const c = reativando;
 		if (!c || !c.naEscada) return null;
-		if (depoisReativar === depoisDeAntes) return { mesmo: true, texto: 'No mesmo lugar de antes: nada muda em quem pode servir onde.' };
+		if (depoisReativar === depoisDeAntes) return { mesmo: true, texto: 'No mesmo lugar de antes.' };
 		const ativa = { ...c, arquivada: false };
 		const lista = comNoDegrau(categorias as RegrasDaCategoria[], ativa, depoisReativar);
 		const ela = lista.find((x) => x.id === c.id) ?? ativa;
 		return {
 			mesmo: false,
-			texto: `Neste degrau, quem foi campista no ${c.nome} passa a poder servir ${textoPodeServirEm(ela, lista)}, e quem foi campista nos degraus de cima pode servir nele.`
+			texto: `Quem foi campista no ${c.nome} poderá servir ${textoPodeServirEm(ela, lista)}.`
 		};
 	});
 
@@ -235,7 +235,7 @@
 		const r = await desarquivarCategoria(c.id, opcoes);
 		enviando = false;
 		if (!r.ok) {
-			erroJanela = r.erros?.depois ?? 'Não foi possível reativar. Verifique sua conexão com a internet e tente novamente.';
+			erroJanela = r.erros?.depois ?? 'Não foi possível reativar. Tente de novo.';
 			return;
 		}
 		reativando = null;
@@ -323,7 +323,7 @@
 	<div class="cabeca">
 		<div class="cabeca-textos">
 			<h1 class="fm-h1">Categorias</h1>
-			<p class="fm-sub">As categorias dos acampamentos e quem pode participar de cada uma, como campista e como servo.</p>
+			<p class="fm-sub">Quem pode ser campista e servo em cada categoria.</p>
 		</div>
 		{#if estado === 'pronto' && !modoOrdem}
 			<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={() => (formulario = { c: null })}>+ Nova categoria</button>
@@ -342,7 +342,7 @@
 			<div class="centro" role="alert">
 				<span class="erro-icone" aria-hidden="true">!</span>
 				<p class="centro-titulo">Não foi possível carregar as categorias.</p>
-				<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+				<p class="centro-texto">Verifique a conexão.</p>
 				<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={tentarDeNovo}>Tentar novamente</button>
 			</div>
 		</section>
@@ -355,14 +355,14 @@
 				modoOrdem = false;
 				avisar('A nova ordem foi salva.');
 			}}
-			onfalhou={() => avisar('Não foi possível salvar a ordem. Verifique sua conexão com a internet e tente novamente.', { erro: true })}
+			onfalhou={() => avisar('Não foi possível salvar a ordem. Tente de novo.', { erro: true })}
 		/>
 	{:else if escada.length + fora.length === 0}
 		<section class="fm-cartao">
 			<div class="centro">
 				<div aria-hidden="true" class="vazio-desenho"><span></span><span></span><span></span></div>
 				<p class="centro-titulo">Nenhuma categoria em uso.</p>
-				<p class="centro-texto">Crie uma categoria para poder cadastrar acampamentos nela.</p>
+				
 				<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={() => (formulario = { c: null })}>+ Nova categoria</button>
 			</div>
 		</section>
@@ -375,7 +375,7 @@
 							<div style="display:flex;flex-direction:column;gap:4px">
 								<h2 id="t-escada" class="fm-h2">Escada por idade</h2>
 								<p class="cat-frase">
-									Quem foi campista num degrau pode servir <strong>nele e em todos os degraus de baixo</strong>, nunca nos de cima.
+									Quem foi campista num degrau serve <strong>nele e nos de baixo</strong>.
 								</p>
 							</div>
 							<button type="button" class="ins-acao" onclick={() => (modoOrdem = true)}>
@@ -385,7 +385,7 @@
 						<p class="ins-aviso azul" role="status"><span>{legenda}</span></p>
 						{#if escada.length === 0}
 							<p class="ins-ajuda" style="padding:12px 0">
-								Nenhuma categoria na escada ainda. Ao criar ou editar uma categoria, escolha “Entra na escada por idade”.
+								Nenhuma categoria na escada.
 							</p>
 						{:else}
 							<div style="display:flex;flex-direction:column;gap:6px">
@@ -442,11 +442,11 @@
 				{:else}
 					<section class="fm-cartao" style="display:flex;flex-direction:column;gap:14px;padding:28px 26px">
 						<h2 class="cat-h3" style="font-size:26px">Nenhuma categoria selecionada</h2>
-						<p class="cat-frase">Clique numa categoria da lista para ver as regras, os acampamentos e o que falta configurar.</p>
+						<p class="cat-frase">Clique numa categoria da lista.</p>
 						<div class="legenda-cores">
 							<span><i style="background:#1b2f5e"></i>A categoria escolhida</span>
-							<span><i style="background:#d6be72"></i>Degraus onde quem foi campista nela pode servir</span>
-							<span><i style="background:#efe7d3"></i>Degraus de cima: não pode servir</span>
+							<span><i style="background:#d6be72"></i>Pode servir</span>
+							<span><i style="background:#efe7d3"></i>Não pode servir</span>
 						</div>
 					</section>
 				{/if}
@@ -466,7 +466,7 @@
 				<span aria-hidden="true" class="arq-seta" class:aberta={arquivadasAbertas}>▸</span>
 				<span class="arq-titulo">Arquivadas</span>
 				<span class="arq-n">{arquivadas.length}</span>
-				<span class="arq-sub">Não aparecem ao criar acampamentos. Os formulários e as respostas continuam acessíveis.</span>
+				<span class="arq-sub">Não aparecem ao criar acampamentos.</span>
 			</button>
 			{#if arquivadasAbertas}
 				<div id="arq-lista" class="arq-lista">
@@ -502,8 +502,8 @@
 			<h2 id="t-np" class="fm-janela-titulo">{c.nome} ainda não pode ser arquivada</h2>
 			<p class="ins-janela-texto">
 				{c.porAcontecer.length === 1
-					? 'Há um acampamento desta categoria por acontecer. Ela pode ser arquivada depois que ele terminar.'
-					: `Há ${c.porAcontecer.length} acampamentos desta categoria por acontecer. Ela pode ser arquivada depois que eles terminarem.`}
+					? 'Há um acampamento desta categoria por acontecer. Arquive depois que ele terminar.'
+					: `Há ${c.porAcontecer.length} acampamentos desta categoria por acontecer. Arquive depois que eles terminarem.`}
 			</p>
 			{@render acampamentosPorAcontecer(c)}
 			<div class="fm-janela-acoes">
@@ -513,18 +513,17 @@
 	{:else if c.acampamentos > 0}
 		<Janela idTitulo="t-arq" largura={620} travada={enviando} onfechar={fecharTirar}>
 			<h2 id="t-arq" class="fm-janela-titulo">Arquivar a categoria {c.nome}?</h2>
-			<p class="ins-janela-texto">Ela já teve acampamento, por isso fica arquivada, e não excluída.</p>
+			<p class="ins-janela-texto">Ela já teve acampamento, então será arquivada.</p>
 			<ul class="fm-janela-lista">
-				<li>Deixa de aparecer ao criar acampamentos e no modelo de setores.</li>
+				<li>Some da criação de acampamentos e do modelo de setores.</li>
 				<li>
 					{c.acampamentos === 1
-						? 'O acampamento dela, os formulários e as respostas continuam acessíveis.'
-						: `Os ${c.acampamentos} acampamentos dela, os formulários e as respostas continuam acessíveis.`}
+						? 'O acampamento, os formulários e as respostas ficam guardados.'
+						: `Os ${c.acampamentos} acampamentos, os formulários e as respostas ficam guardados.`}
 				</li>
-				<li>Quem foi campista nela continua podendo servir como antes.</li>
+				
 			</ul>
-			{#if c.naEscada}<p class="ins-ajuda">Ela continua na escada, {lugarNaEscada(c, categorias)}, para quem já foi campista nela.</p>{/if}
-			<p class="ins-ajuda">Dá para reativar quando quiser.</p>
+						<p class="ins-ajuda">Dá para reativar depois.</p>
 			{#if erroJanela}<p role="alert" class="ins-aviso verm"><span>{erroJanela}</span></p>{/if}
 			<div class="fm-janela-acoes">
 				<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" data-foco-inicial onclick={fecharTirar} disabled={enviando}>Cancelar</button>
@@ -532,7 +531,7 @@
 					type="button"
 					class="fm-btn fm-btn--ouro fm-btn--grande"
 					disabled={enviando}
-					onclick={() => arquivar(c, 'Não foi possível arquivar. Verifique sua conexão com a internet e tente novamente.')}
+					onclick={() => arquivar(c, 'Não foi possível arquivar. Tente de novo.')}
 				>
 					{enviando ? 'Arquivando...' : 'Arquivar'}
 				</button>
@@ -541,7 +540,7 @@
 	{:else}
 		<Janela idTitulo="t-ex" largura={640} travada={enviando} onfechar={fecharTirar}>
 			<h2 id="t-ex" class="fm-janela-titulo">Tirar de uso a categoria {c.nome}</h2>
-			<p class="ins-janela-texto">Ela nunca teve acampamento. Escolha o que fazer:</p>
+			<p class="ins-janela-texto">Ela nunca teve acampamento.</p>
 			<div role="radiogroup" aria-labelledby="t-ex" style="display:flex;flex-direction:column;gap:8px">
 				<button
 					type="button"
@@ -556,7 +555,7 @@
 					<span class="cat-bola" aria-hidden="true"></span>
 					<span class="cat-op-txt">
 						<span class="cat-op-t">Arquivar</span>
-						<span class="cat-op-s">Some da criação de acampamentos e do modelo de setores. Os formulários continuam guardados, e dá para reativar.</span>
+						<span class="cat-op-s">Some da criação de acampamentos. Dá para reativar.</span>
 					</span>
 				</button>
 				<button
@@ -573,14 +572,13 @@
 					<span class="cat-op-txt">
 						<span class="cat-op-t">Excluir de vez</span>
 						<span class="cat-op-s">
-							Apaga a categoria, os formulários dela (perguntas de campista e de servo) e o modelo de setores. Não dá para desfazer.
+							Apaga a categoria, os formulários e o modelo de setores. Não dá para desfazer.
 						</span>
 					</span>
 				</button>
 			</div>
 			{#if escolha === 'excluir'}
-				{#if c.naEscada}<p class="ins-ajuda">Ela sai da escada. Como ninguém foi campista nela, ninguém perde lugar para servir.</p>{/if}
-				<label class="ins-check"><input type="checkbox" bind:checked={entendo} />Entendo que não dá para desfazer</label>
+								<label class="ins-check"><input type="checkbox" bind:checked={entendo} />Entendo que não dá para desfazer</label>
 			{/if}
 			{#if erroJanela}<p role="alert" class="ins-aviso verm"><span>{erroJanela}</span></p>{/if}
 			<div class="fm-janela-acoes">
@@ -592,7 +590,7 @@
 						type="button"
 						class="fm-btn fm-btn--ouro fm-btn--grande"
 						disabled={enviando}
-						onclick={() => arquivar(c, 'Não foi possível concluir. Verifique sua conexão com a internet e tente novamente.')}
+						onclick={() => arquivar(c, 'Não foi possível concluir. Tente de novo.')}
 					>
 						{enviando ? 'Arquivando...' : 'Arquivar'}
 					</button>
@@ -620,7 +618,7 @@
 				<p class="ins-aviso" class:azul={efeitoReativar.mesmo} class:amb={!efeitoReativar.mesmo}><span>{efeitoReativar.texto}</span></p>
 			{/if}
 		{/if}
-		<p class="ins-ajuda">Ela volta a aparecer ao criar acampamentos e no modelo de setores, com os formulários e os setores como estavam.</p>
+		<p class="ins-ajuda">Ela volta com os formulários e os setores como estavam.</p>
 		{#if erroJanela}<p role="alert" class="ins-aviso verm"><span>{erroJanela}</span></p>{/if}
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" onclick={() => (reativando = null)} disabled={enviando}>Cancelar</button>

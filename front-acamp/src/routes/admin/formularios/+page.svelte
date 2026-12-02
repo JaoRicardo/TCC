@@ -84,7 +84,7 @@
 			}
 			goto(enderecoDoEditor(doEvento(res.data.id)));
 		} catch {
-			erroNovo = 'Não foi possível criar o formulário. Verifique sua conexão.';
+			erroNovo = 'Não foi possível criar o formulário. Tente de novo.';
 		} finally {
 			criando = false;
 		}
@@ -157,9 +157,9 @@
 				{:else}
 					<span class="celula-vazio">Vazio</span>
 					{#if f.uso}
-						<span class="faixa-perigo">{nomeCurto(f.uso.nome)} está aberto: ninguém perde a vaga pelo prazo</span>
+						<span class="faixa-perigo">Vazio e em uso no {nomeCurto(f.uso.nome)}</span>
 					{:else}
-						<span class="celula-nota">Sem perguntas, ninguém perde a vaga pelo prazo.</span>
+						<span class="celula-nota">Sem perguntas.</span>
 					{/if}
 				{/if}
 			</div>
@@ -189,8 +189,7 @@
 	<div class="cabecalho">
 		<h1 class="fm-h1">Formulários</h1>
 		<p class="fm-sub">
-			Perguntas que sorteados, indicados e suplentes respondem depois de confirmados. Cada formulário vale para
-			todos os acampamentos da categoria, ano após ano.
+			Respondidos por quem tem vaga. Cada formulário vale para todos os acampamentos da categoria.
 		</p>
 	</div>
 
@@ -198,14 +197,14 @@
 		<section class="fm-cartao fm-centro" role="alert">
 			<span class="fm-erro-icone">!</span>
 			<p class="fm-centro-titulo">Não foi possível carregar os formulários.</p>
-			<p class="fm-sub">Verifique sua conexão com a internet e tente novamente.</p>
+			<p class="fm-sub">Verifique a conexão.</p>
 			<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregar}>Tentar novamente</button>
 		</section>
 	{:else}
 		<section class="fm-cartao tabela-cartao">
 			<div class="tabela-titulo">
 				<h2 class="fm-h2">Acampamentos</h2>
-				<p>Um formulário por categoria, separado para campistas e servos.</p>
+				<p>Um por categoria, para campistas e para servos.</p>
 			</div>
 
 			{#if estado === 'carregando'}
@@ -257,8 +256,7 @@
 					<div>
 						<h2 class="fm-h2">Eventos</h2>
 						<p>
-							Eventos não têm categoria nem servos. Cada evento escolhe o formulário no próprio cadastro, e um mesmo
-							formulário pode servir para vários eventos.
+							Cada evento escolhe o seu no cadastro do evento.
 						</p>
 					</div>
 					{#if pode('formularios')}
@@ -267,7 +265,7 @@
 				</div>
 
 				{#if eventos.formularios.length === 0}
-					<p class="eventos-vazio">Nenhum formulário de evento ainda. Sem formulário, a inscrição no evento termina na hora.</p>
+					<p class="eventos-vazio">Nenhum formulário de evento.</p>
 				{:else}
 					<table>
 						<thead>

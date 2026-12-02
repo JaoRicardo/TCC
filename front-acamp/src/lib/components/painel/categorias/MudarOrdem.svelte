@@ -262,9 +262,6 @@
 			<div style="display:flex;flex-direction:column;gap:4px;max-width:860px">
 				<h2 id="t-ordem" class="fm-h2">Mudar a ordem</h2>
 				<p class="cat-frase">Arraste pela alça <span aria-hidden="true">⠿</span> ou use as setas. <strong>Nada muda até você salvar.</strong></p>
-				<p class="ins-ajuda">
-					No painel inteiro, as categorias aparecem nesta ordem: primeiro a escada, do degrau mais novo ao mais velho, depois as que ficam fora dela.
-				</p>
 			</div>
 			{#if salvando}
 				<span role="status" style="display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;color:var(--tinta-3);white-space:nowrap">
@@ -306,9 +303,9 @@
 			<aside class="cat-muda" aria-labelledby="t-muda">
 				<h3 id="t-muda" class="cat-h3">O que muda</h3>
 				{#if !mudouAlgo}
-					<p class="ins-ajuda">Nada mudou ainda. Quando você mexer na escada, aparece aqui quem ganha ou perde lugares para servir.</p>
+					<p class="ins-ajuda">Nada mudou ainda.</p>
 				{:else if mudancas.length === 0}
-					<p class="ins-ajuda">Muda só a ordem em que as categorias aparecem no painel. Nenhuma regra de servir muda.</p>
+					<p class="ins-ajuda">Muda só a ordem no painel.</p>
 				{:else}
 					<ul>
 						{#each mudancas as m, i (i)}
@@ -318,10 +315,10 @@
 							</li>
 						{/each}
 					</ul>
-					<p class="ins-ajuda">Vale na hora, para as próximas inscrições de servo de todos os acampamentos. Quem já está inscrito continua.</p>
+					<p class="ins-ajuda">Vale para as próximas inscrições de servo.</p>
 				{/if}
 				{#if avisoIdade}
-					<p class="ins-aviso amb"><span>{avisoIdade} A escada costuma seguir a idade: confira antes de salvar.</span></p>
+					<p class="ins-aviso amb"><span>{avisoIdade} Confira antes de salvar.</span></p>
 				{/if}
 			</aside>
 		</div>

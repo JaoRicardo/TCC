@@ -70,7 +70,7 @@
 			perguntas = res.data;
 			marcadas = new Set(res.data.map((p) => p.id));
 		} catch {
-			if (fonte === k) erro = 'Não foi possível carregar as perguntas. Verifique sua conexão.';
+			if (fonte === k) erro = 'Não foi possível carregar as perguntas. Tente de novo.';
 		} finally {
 			if (fonte === k) carregando = false;
 		}
@@ -180,7 +180,7 @@
 			}
 			onimportado(res.data, nomeDe(fonteAtual));
 		} catch {
-			erro = 'Não foi possível importar as perguntas. Verifique sua conexão e tente de novo.';
+			erro = 'Não foi possível importar as perguntas. Tente de novo.';
 		} finally {
 			importando = false;
 		}
@@ -277,8 +277,7 @@
 		</div>
 
 		<p class="nota">
-			As perguntas entram no fim de cada seção, como cópias: mudar uma depois não altera a outra. Uma pergunta condicional vem
-			sempre junto com a pergunta de que depende.
+			As perguntas entram como cópias, no fim de cada seção.
 		</p>
 
 		{#if ativaPrazo}

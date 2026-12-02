@@ -240,7 +240,7 @@
 			<div class="centro" role="alert">
 				<span class="erro-icone">!</span>
 				<p class="centro-titulo">Não foi possível carregar a lista.</p>
-				<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+				<p class="centro-texto">Verifique a conexão.</p>
 				<button type="button" class="btn btn--ouro" onclick={carregar}>Tentar novamente</button>
 			</div>
 		{:else if visiveis.length === 0}
@@ -248,7 +248,7 @@
 				<div class="vazio-arco"><img src={logoAsas} alt="" /></div>
 				<p class="centro-titulo">Nenhum usuário encontrado.</p>
 				{#if busca.trim()}
-					<p class="centro-texto">Nada com “{busca.trim()}”. Confira a grafia ou busque pelo CPF.</p>
+					<p class="centro-texto">Nada com “{busca.trim()}”.</p>
 					<button type="button" class="btn btn--contorno" onclick={limparBusca}>Limpar busca</button>
 				{/if}
 			</div>

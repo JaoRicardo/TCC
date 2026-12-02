@@ -26,11 +26,11 @@
 	/** Ordem de urgência para a equipe. */
 	const GRUPOS: { chave: Grupo; nome: string; dica?: string }[] = [
 		{ chave: 'acontecendo', nome: 'Acontecendo agora' },
-		{ chave: 'aguardandoSorteio', nome: 'Aguardando sorteio', dica: 'O sorteio é feito à mão em “Inscritos e sorteio”.' },
+		{ chave: 'aguardandoSorteio', nome: 'Aguardando sorteio' },
 		{ chave: 'abertas', nome: 'Inscrições abertas' },
 		{ chave: 'inscricoesEncerradas', nome: 'Inscrições encerradas' },
 		{ chave: 'emBreve', nome: 'Em breve' },
-		{ chave: 'realizada', nome: 'Realizadas', dica: 'Já terminaram e não aparecem mais no site.' }
+		{ chave: 'realizada', nome: 'Realizadas', dica: 'Não aparecem mais no site.' }
 	];
 
 	let atividades: Activity[] = $state([]);
@@ -201,7 +201,7 @@
 		const res = await deleteActivity(alvo.id, temInscricoes ? digitado : '');
 		apagando = false;
 		if (!res.success) {
-			erroExcluir = 'Não foi possível excluir. Nada foi apagado: tente de novo em alguns instantes.';
+			erroExcluir = 'Não foi possível excluir. Tente de novo.';
 			return;
 		}
 		excluindo = null;
@@ -227,7 +227,7 @@
 	<div class="cabeca">
 		<div class="cabeca-textos">
 			<h1 class="fm-h1">Gestão de Atividades</h1>
-			<p class="fm-sub">Todos os acampamentos e eventos, separados pela fase em que estão.</p>
+			<p class="fm-sub">Acampamentos e eventos, por fase.</p>
 		</div>
 		{#if pode('acampamentos') || pode('eventos')}
 			<div class="criar">
@@ -256,14 +256,14 @@
 		<section class="fm-cartao centro" role="alert">
 			<span class="icone-erro" aria-hidden="true">!</span>
 			<p class="centro-titulo">Não foi possível carregar as atividades.</p>
-			<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+			<p class="centro-texto">Verifique a conexão.</p>
 			<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregar}>Tentar novamente</button>
 		</section>
 	{:else if atividades.length === 0}
 		<section class="fm-cartao centro">
 			<img src={logoAsas} alt="" class="brasao" />
 			<p class="centro-titulo">Nenhuma atividade encontrada.</p>
-			<p class="centro-texto">Os acampamentos e eventos aparecem aqui assim que forem criados.</p>
+			
 		</section>
 	{:else}
 		<div class="barra">
@@ -415,13 +415,12 @@
 		<h2 id="t-excluir" class="fm-janela-titulo">Excluir “{alvo.name}”?</h2>
 		<div class="exc-textos">
 			<p class="exc-texto">
-				A atividade some do site e do painel, junto com tudo o que está ligado a ela. <strong>Não dá para desfazer.</strong>
+				Ela some do site e do painel. <strong>Não dá para desfazer.</strong>
 			</p>
 			{#if temInscricoes && resumo}
 				<p class="aviso-verm">
 					<span>
-						Ela já tem <strong>{plural(inscritosDe(alvo), 'inscrição', 'inscrições')}</strong>. Inscrições, respostas dos
-						formulários e pagamentos registrados também somem junto com ela.
+						Ela tem <strong>{plural(inscritosDe(alvo), 'inscrição', 'inscrições')}</strong>, que também serão apagadas, com respostas e pagamentos.
 					</span>
 				</p>
 			{/if}
@@ -429,7 +428,7 @@
 
 		{#if temInscricoes}
 			<div class="exc-campo">
-				<label for="conf-nome" class="exc-rotulo">Para confirmar, digite o nome da atividade</label>
+				<label for="conf-nome" class="exc-rotulo">Digite o nome para confirmar</label>
 				<span class="exc-nome">{alvo.name}</span>
 				<input
 					id="conf-nome"
@@ -440,11 +439,9 @@
 					disabled={apagando}
 				/>
 				<p id="conf-ajuda" class="exc-ajuda">
-					{#if !digitado}
-						O botão “Excluir definitivamente” libera quando o nome estiver igual.
-					{:else if nomeConfere}
+					{#if digitado && nomeConfere}
 						Nome conferido.
-					{:else}
+					{:else if digitado}
 						O nome ainda não está igual.
 					{/if}
 				</p>

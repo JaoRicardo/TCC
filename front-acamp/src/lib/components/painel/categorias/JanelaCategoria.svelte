@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * Janela "Nova categoria" / "Editar {nome}" (handoff design_handoff_categorias,
-	 * seção 9): três perguntas à esquerda e a prévia "Como fica" à direita. Os
+	 * seção 9): duas perguntas à esquerda e a prévia "Como fica" à direita. Os
 	 * erros aparecem ao sair do campo ou ao tentar salvar e somem assim que o
 	 * valor fica certo. O que o servidor recusaria (ciclo de pré-requisito, tipo
 	 * de vaga com acampamento por acontecer) a tela já não deixa escolher.
@@ -54,7 +54,10 @@
 	// Padrão de uma categoria nova: fora da escada, para não mudar as regras de ninguém sem escolher.
 	let naEscada = $state(ini?.naEscada ?? false);
 	let depois: number | null = $state(depoisInicial);
-	let responsavel = $state(ini?.preenchidoPeloResponsavel ?? false);
+	// "Quem preenche o formulário" não é mais perguntado (decisão do usuário,
+	// 2026-12-01): a categoria guarda o que já tinha (o Mirim continua falando
+	// "a criança") e uma nova fala com a própria pessoa.
+	const responsavel = ini?.preenchidoPeloResponsavel ?? false;
 
 	let tocou = $state({ nome: false, idade: false });
 	let tentou = $state(false);
@@ -184,8 +187,8 @@
 	const proxima = $derived(proximaQueAceitaCasados(estaNaLista, comEla));
 	const ajudaCasados = $derived(
 		proxima
-			? `Quem é casado recebe: “Campistas casados(as) ou em união estável devem se inscrever na categoria ${proxima.nome}, não no ${esta.nome}.”`
-			: 'Quem é casado recebe uma mensagem dizendo que esta categoria não aceita casados.'
+			? `Casados são mandados para a categoria ${proxima.nome}.`
+			: 'Casados não conseguem se inscrever.'
 	);
 
 	const mudaDegrau = $derived(!!ini && ini.naEscada && naEscada && depois !== depoisInicial);
@@ -227,7 +230,7 @@
 		}
 		erroServidor = {
 			campo,
-			geral: outros.join(' ') || (Object.keys(campo).length ? '' : r.status === 0 || !r.error ? 'Não foi possível salvar. Verifique sua conexão com a internet e tente novamente.' : r.error)
+			geral: outros.join(' ') || (Object.keys(campo).length ? '' : r.status === 0 || !r.error ? 'Não foi possível salvar. Tente de novo.' : r.error)
 		};
 		if (Object.keys(campo).length) {
 			tentou = true;
@@ -249,7 +252,7 @@
 		onclick={() => !bloqueada && escolher()}
 	>
 		<span class="cat-bola" aria-hidden="true"></span>
-		<span class="cat-op-txt"><span class="cat-op-t">{titulo}</span><span class="cat-op-s">{sub}</span></span>
+		<span class="cat-op-txt"><span class="cat-op-t">{titulo}</span>{#if sub}<span class="cat-op-s">{sub}</span>{/if}</span>
 	</button>
 {/snippet}
 
@@ -262,7 +265,7 @@
 				<span style="display:flex;flex-direction:column;gap:6px">
 					<span>
 						Há {ini.porAcontecer.length === 1 ? '1 acampamento desta categoria' : `${ini.porAcontecer.length} acampamentos desta categoria`} por acontecer.
-						As mudanças valem para as próximas inscrições; quem já se inscreveu continua inscrito.
+						As mudanças valem só para as próximas inscrições.
 					</span>
 					<ul style="margin:0;padding-left:18px">
 						{#each ini.porAcontecer as a (a.id)}
@@ -292,7 +295,7 @@
 						data-foco-inicial
 					/>
 					{#if verNome}<p id="c-nome-e" class="cat-erro">{erroNome}</p>{/if}
-					<p id="c-nome-a" class="ins-ajuda">Mudar o nome não muda nenhuma regra: as regras são as respostas abaixo.</p>
+					
 				</div>
 
 				<div role="group" aria-labelledby="b1" class="cat-bloco">
@@ -300,10 +303,10 @@
 					<div class="cat-fld">
 						<span id="l-vagas" class="cat-lbl">Vagas do sorteio</span>
 						<div role="radiogroup" aria-labelledby="l-vagas" class="cat-op2">
-							{@render opcao(!soCasais, 'Homens e mulheres', 'Vagas separadas para homens e para mulheres.', () => (soCasais = false), travaVaga && soCasais)}
-							{@render opcao(soCasais, 'Só casais', 'Só pessoas casadas ou em união estável; o casal é sorteado junto.', () => (soCasais = true), travaVaga && !soCasais)}
+							{@render opcao(!soCasais, 'Homens e mulheres', 'Vagas separadas por sexo.', () => (soCasais = false), travaVaga && soCasais)}
+							{@render opcao(soCasais, 'Só casais', 'O casal é sorteado junto.', () => (soCasais = true), travaVaga && !soCasais)}
 						</div>
-						{#if travaVaga}<p class="ins-ajuda">Só muda depois que os acampamentos por acontecer terminarem.</p>{/if}
+						{#if travaVaga}<p class="ins-ajuda">Só muda depois dos acampamentos por acontecer.</p>{/if}
 					</div>
 
 					<div class="cat-fld">
@@ -338,15 +341,15 @@
 							anos
 						</div>
 						{#if verIdade}<p id="c-idade-e" class="cat-erro">{erroIdade}</p>{/if}
-						<p class="ins-ajuda">Conta a idade no primeiro dia do acampamento. Em branco = sem limite. Servos não dependem da idade.</p>
+						<p class="ins-ajuda">Idade no primeiro dia do acampamento. Em branco = sem limite.</p>
 					</div>
 
 					{#if !soCasais}
 						<div class="cat-fld">
 							<span id="l-cas" class="cat-lbl">Pessoas casadas podem ser campistas?</span>
 							<div role="radiogroup" aria-labelledby="l-cas" class="cat-op2">
-								{@render opcao(aceitaCasados, 'Sim', 'Solteiros e casados se inscrevem.', () => (aceitaCasados = true))}
-								{@render opcao(!aceitaCasados, 'Não, só quem não é casado', 'Casados e em união estável não se inscrevem como campistas.', () => (aceitaCasados = false))}
+								{@render opcao(aceitaCasados, 'Sim', '', () => (aceitaCasados = true))}
+								{@render opcao(!aceitaCasados, 'Não', '', () => (aceitaCasados = false))}
 							</div>
 							{#if !aceitaCasados}<p class="ins-ajuda">{ajudaCasados}</p>{/if}
 						</div>
@@ -433,12 +436,9 @@
 				<div role="group" aria-labelledby="b2" class="cat-bloco">
 					<h3 id="b2" class="cat-bloco-t"><span class="cat-bloco-n">2</span>Quem pode servir?</h3>
 					<div role="radiogroup" aria-labelledby="b2" class="cat-op2">
-						{@render opcao(naEscada, 'Entra na escada por idade', 'Quem foi campista aqui pode servir aqui e em todos os degraus de baixo.', () => (naEscada = true))}
-						{@render opcao(!naEscada, 'Fica fora da escada', 'Quem foi campista aqui só serve aqui. Como Casais e Discipulados.', () => (naEscada = false))}
+						{@render opcao(naEscada, 'Entra na escada por idade', 'Quem foi campista aqui serve aqui e nos degraus de baixo.', () => (naEscada = true))}
+						{@render opcao(!naEscada, 'Fica fora da escada', 'Quem foi campista aqui só serve aqui.', () => (naEscada = false))}
 					</div>
-					{#if !ini && !naEscada}
-						<p class="ins-ajuda">Fora da escada, a categoria nova não muda onde ninguém pode servir. Ela entra no fim da lista.</p>
-					{/if}
 					{#if naEscada}
 						<div class="cat-fld">
 							<span id="l-deg" class="cat-lbl">Fica logo acima de</span>
@@ -449,28 +449,16 @@
 								marcaAtual="(onde está hoje)"
 								idRotulo="l-deg"
 							/>
-							<p class="ins-ajuda">Pela idade: os mais novos embaixo, os mais velhos em cima.</p>
+							<p class="ins-ajuda">Mais novos embaixo, mais velhos em cima.</p>
 							{#if mudaDegrau}
 								<p class="ins-aviso amb">
-									<span>Mudar o degrau muda quem pode servir onde, para todo mundo, nas próximas inscrições de servo. Confira na prévia.</span>
+									<span>Mudar o degrau muda onde as pessoas podem servir. Confira na prévia.</span>
 								</p>
 							{/if}
 						</div>
 					{/if}
 				</div>
 
-				<div role="group" aria-labelledby="b3" class="cat-bloco">
-					<h3 id="b3" class="cat-bloco-t"><span class="cat-bloco-n">3</span>Quem preenche o formulário?</h3>
-					<div role="radiogroup" aria-labelledby="b3" class="cat-op2">
-						{@render opcao(!responsavel, 'A própria pessoa', 'O formulário fala com quem se inscreve: “Seus dados”, “você”.', () => (responsavel = false))}
-						{@render opcao(
-							responsavel,
-							'O pai, a mãe ou o responsável',
-							'Para crianças: o formulário mostra “Dados da criança”, “Respostas sobre a criança” e fala “a criança” em vez de “você”.',
-							() => (responsavel = true)
-						)}
-					</div>
-				</div>
 			</div>
 
 			<aside class="cat-previa" aria-labelledby="t-prev">
@@ -494,8 +482,7 @@
 						Fora da escada: quem foi campista aqui só serve aqui.
 					</p>
 				{/if}
-				<p class="ins-ajuda" style="font-size:14px">É assim que as regras aparecem ao criar um acampamento.</p>
-			</aside>
+							</aside>
 		</div>
 
 		{#if erroServidor.geral}

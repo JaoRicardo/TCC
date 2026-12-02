@@ -76,13 +76,13 @@
 			});
 			const data = await res.json().catch(() => ({}));
 			if (!res.ok) {
-				erro = data.error ? `Não foi possível indicar: ${data.error}` : 'Não foi possível indicar. Nada mudou: tente de novo.';
+				erro = data.error ? `Não foi possível indicar: ${data.error}` : 'Não foi possível indicar. Tente de novo.';
 				return;
 			}
 			const nomes = data.conjuge_indicado && conjuge ? `${escolhida.user.name} e ${conjuge.user.name} foram indicados` : `${escolhida.user.name} foi indicado(a)`;
 			onfeito(`${nomes} (${metodo?.method}).`);
 		} catch {
-			erro = 'Não foi possível indicar. Nada mudou: tente de novo.';
+			erro = 'Não foi possível indicar. Tente de novo.';
 		} finally {
 			enviando = false;
 		}
@@ -93,7 +93,7 @@
 	<div>
 		<h2 id="t-indicar" class="fm-janela-titulo">Indicar vaga</h2>
 		<p class="ins-sub">
-			A pessoa indicada tem vaga garantida fora do sorteio. Dá para indicar quem está aguardando o sorteio ou na fila de suplentes.
+			Vaga garantida, fora do sorteio.
 		</p>
 	</div>
 

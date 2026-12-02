@@ -298,7 +298,7 @@
 		const n = diasEntre(sorteio, prazo);
 		if (n >= 3) return '';
 		const tempo = n === 0 ? 'menos de 1 dia' : plural(n, 'dia', 'dias');
-		return `Entre o sorteio previsto e o prazo há ${tempo}: pouco tempo para quem tiver vaga enviar o formulário${f[`${t}Pago`] ? ' e pagar' : ''}.`;
+		return `Só ${tempo} entre o sorteio e o prazo. É pouco tempo.`;
 	}
 
 	// ─── Resumos ──────────────────────────────────────────────────────────
@@ -312,30 +312,14 @@
 		const fecha = f[`${t}Fecha`];
 		const sorteio = f[`${t}Sorteio`];
 		const prazo = f[`${t}Prazo`];
-		if (!abre || !fecha) return 'Preencha as datas para ver o resumo.';
-		let r =
-			hojeDia < abre
-				? `As inscrições de ${quem} abrem em ${dmx(abre)} e vão até ${dmx(fecha)}.`
-				: hojeDia <= fecha
-					? `As inscrições de ${quem} estão abertas desde ${dmx(abre)} e vão até ${dmx(fecha)}.`
-					: `As inscrições de ${quem} foram de ${dmx(abre)} a ${dmx(fecha)}.`;
-		const oQue =
-			t === 'c'
-				? `${textoVagas}, com o mesmo número de suplentes`
-				: setores.length
-					? `completa as ${plural(vagasDeServos, 'vaga', 'vagas')} dos ${plural(setores.length, 'setor', 'setores')}`
-					: 'completa as vagas que faltam em cada setor';
+		if (!abre || !fecha) return 'Preencha as datas.';
+		let r = `Inscrições de ${quem}: ${dmx(abre)} a ${dmx(fecha)}.`;
 		const feito = sorteioDe(t);
-		if (feito.feito) r += feito.em ? ` O sorteio foi feito em ${dmx(feito.em)}: ${oQue}.` : ` O sorteio já foi feito: ${oQue}.`;
-		else if (sorteio && sorteio < hojeDia) r += ` O sorteio estava previsto para ${dmx(sorteio)} e ainda não foi feito: ${oQue}.`;
-		else if (sorteio) r += ` O sorteio está previsto para ${dmx(sorteio)}: ${oQue}.`;
+		if (feito.feito) r += feito.em ? ` Sorteio feito em ${dmx(feito.em)}.` : ' Sorteio já feito.';
+		else if (sorteio) r += ` Sorteio previsto: ${dmx(sorteio)}.`;
 		if (prazo) {
 			const val = dinheiro(f[`${t}Valor`]);
-			const pagar = f[`${t}Pago`] && val ? ` e pagar ${brl(val)}` : '';
-			r +=
-				prazo >= hojeDia
-					? ` Quem tiver vaga precisa enviar o formulário${pagar} até ${dmx(prazo)}.`
-					: ` O prazo para quem tem vaga enviar o formulário${pagar} foi ${dmx(prazo)}.`;
+			r += f[`${t}Pago`] && val ? ` Formulário e pagamento (${brl(val)}) até ${dmx(prazo)}.` : ` Formulário até ${dmx(prazo)}.`;
 		}
 		return r;
 	}
@@ -343,8 +327,8 @@
 	function ajudaDoPrazo(t: T) {
 		const pago = f[`${t}Pago`];
 		const prazo = f[`${t}Prazo`];
-		const pagar = pago ? `; quem não paga perde a vaga 2 dias depois${prazo ? `, em ${dmx(maisDias(prazo, 2))}` : ''}` : '';
-		return `Até 23h59 deste dia, e no máximo até o primeiro dia do acampamento. Quem tem vaga e não envia o formulário até aqui perde a vaga${pagar}. Suplente chamado tem pelo menos 3 dias a partir da chamada, sem passar do primeiro dia.`;
+		const pagar = pago ? ` Sem pagamento, perde 2 dias depois${prazo ? ` (${dmx(maisDias(prazo, 2))})` : ''}.` : '';
+		return `Até 23h59. Quem não envia o formulário perde a vaga.${pagar}`;
 	}
 
 	// ─── Prévia ───────────────────────────────────────────────────────────
@@ -457,7 +441,7 @@
 			}
 			if (!silencioso) estado = 'normal';
 		} catch {
-			mensagemDoServidor = 'Não foi possível carregar o acampamento. Verifique sua conexão.';
+			mensagemDoServidor = 'Não foi possível carregar o acampamento. Tente de novo.';
 			estado = 'erroServidor';
 		}
 	}
@@ -520,13 +504,13 @@
 				titulo: 'Sem imagem',
 				ajuda:
 					imagemOriginal === 'atual'
-						? 'A imagem atual será removida quando você salvar. Sem imagem, o Início usa o vitral com o brasão.'
-						: 'Sem imagem, o Início usa o vitral com o brasão. Prefira foto na horizontal: o arco corta os cantos de cima.'
+						? 'A imagem será removida ao salvar.'
+						: 'Opcional. Prefira foto na horizontal.'
 			};
-		if (imagem === 'atual') return { titulo: 'Imagem atual', ajuda: 'É assim que ela aparece no arco do cartão.' };
+		if (imagem === 'atual') return { titulo: 'Imagem atual', ajuda: '' };
 		return {
 			titulo: arquivo ? `${arquivo.name} · ${tamanho(arquivo.size)}` : 'Nova imagem',
-			ajuda: imagemOriginal === 'atual' ? 'A nova imagem substitui a atual quando você salvar.' : 'É assim que ela aparece no arco do cartão.'
+			ajuda: imagemOriginal === 'atual' ? 'Substitui a atual ao salvar.' : ''
 		};
 	});
 
@@ -552,7 +536,7 @@
 	}
 	function infoDoDoc(x: EstadoDoc) {
 		if (x.estado === 'novo' && x.arquivo)
-			return `${x.arquivo.name} · ${tamanho(x.arquivo.size)}${x.original === 'atual' ? ' · substitui o atual quando você salvar' : ''}`;
+			return `${x.arquivo.name} · ${tamanho(x.arquivo.size)}${x.original === 'atual' ? ' · substitui o atual' : ''}`;
 		if (x.estado === 'atual') return `Atual: ${x.nome}${x.tamanho ? ` · ${tamanho(x.tamanho)}` : ''}`;
 		if (x.original === 'atual') return 'Será removido quando você salvar.';
 		return 'Nenhum arquivo.';
@@ -679,7 +663,7 @@
 				<div class="criado-corpo">
 					<span class="criado-ok" aria-hidden="true">✓</span>
 					<h1 class="criado-titulo">Acampamento criado!</h1>
-					<p class="criado-texto">“{f.nome}” já aparece no Início com o selo “{faseCriada}”. Lembre de conferir as vagas dos setores em Equipes de Servos.</p>
+					<p class="criado-texto">“{f.nome}” já aparece no Início.</p>
 					<div class="criado-acoes">
 						{#if idCriado}<a href="/dashboard/atividades/{idCriado}" class="btn b-ouro">Ver como o público vê</a>{/if}
 						<a href="/admin/atividades" class="btn b-azul b-grande">Ir para a Gestão de Atividades</a>
@@ -694,7 +678,7 @@
 			<div class="cabeca-textos">
 				<h1 class="titulo">{editando ? 'Editar acampamento' : 'Criar acampamento'}</h1>
 				<p class="subtitulo">
-					{editando ? f.nome : 'A atividade principal da comunidade: inscrição de campistas e servos, com sorteio das vagas.'}
+					{editando ? f.nome : 'Inscrição de campistas e servos, com sorteio das vagas.'}
 				</p>
 			</div>
 			{#if editando}<a href="/dashboard/atividades/{activityId}" target="_blank" rel="noopener" class="btn b-claro">Ver página do acampamento ↗</a>{/if}
@@ -702,7 +686,7 @@
 
 		{#if estado === 'erroServidor'}
 			<div class="erro-servidor" role="alert">
-				<span class="err grande"><i>!</i><span>{mensagemDoServidor || 'Não foi possível salvar o acampamento. Nada do que você preencheu foi perdido: tente de novo em alguns instantes.'}</span></span>
+				<span class="err grande"><i>!</i><span>{mensagemDoServidor || 'Não foi possível salvar. Tente de novo.'}</span></span>
 				{#if !mensagemDoServidor}<button type="button" class="btn b-perigo" onclick={salvar}>Tentar de novo</button>{/if}
 			</div>
 		{/if}
@@ -733,7 +717,7 @@
 					<div class="cartao-corpo">
 						{#if aba === 'acampamento'}
 							{#if trocouCategoria && resumo.inscricoes > 0}
-								<p class="aviso av-amb" role="status"><i></i><span><strong>Você trocou a categoria.</strong> Já há {plural(resumo.inscricoes, 'inscrição', 'inscrições')}. Daqui para a frente, quem pode se inscrever segue as regras de {nomeCategoria}, e os setores do modelo {nomeCategoria} entram junto com os que já existem.</span></p>
+								<p class="aviso av-amb" role="status"><i></i><span><strong>Categoria trocada.</strong> Já há {plural(resumo.inscricoes, 'inscrição', 'inscrições')}. As novas seguem as regras de {nomeCategoria}.</span></p>
 							{/if}
 							<div class="grade2">
 								<div class="campo-bloco">
@@ -763,20 +747,20 @@
 									<label for="f-ini" class="rotulo">Primeiro dia <span class="req" aria-hidden="true">*</span></label>
 									<input id="f-ini" type="date" class="campo" class:erro={erros.ini} value={f.ini} oninput={(e) => mudarPrimeiroDia(e.currentTarget.value)} aria-required="true" aria-invalid={!!erros.ini} aria-describedby="ini-ajuda e-ini" />
 									{#if erros.ini}<p id="e-ini" class="err"><i>!</i>{erros.ini}</p>{/if}
-									<p id="ini-ajuda" class="ajuda">O ano do acampamento vem desta data.</p>
+									
 								</div>
 								<div class="campo-bloco">
 									<label for="f-fim" class="rotulo">Último dia <span class="req" aria-hidden="true">*</span></label>
 									<input id="f-fim" type="date" class="campo" class:erro={erros.fim} bind:value={f.fim} aria-required="true" aria-invalid={!!erros.fim} aria-describedby="fim-ajuda e-fim" />
 									{#if erros.fim}<p id="e-fim" class="err"><i>!</i>{erros.fim}</p>{/if}
-									<p id="fim-ajuda" class="ajuda">No dia seguinte ao último, o acampamento sai do Início.</p>
+									
 								</div>
 							</div>
 
 							<div class="campo-bloco">
 								<label for="f-sobre" class="rotulo">Sobre o acampamento <span class="opc">opcional</span></label>
 								<textarea id="f-sobre" class="campo texto" rows="6" bind:value={f.sobre} placeholder="Programação, horário de chegada e saída, o que levar..." aria-describedby="sobre-ajuda"></textarea>
-								<p id="sobre-ajuda" class="ajuda">Aparece na página do acampamento, do jeito que você escrever. Como as datas não têm hora, diga aqui os horários: “Chegada às 17h da sexta”.</p>
+								<p id="sobre-ajuda" class="ajuda">Aparece na página do acampamento. Coloque os horários aqui.</p>
 							</div>
 
 							<div class="campo-bloco">
@@ -824,7 +808,7 @@
 										</div>
 									{/each}
 								</div>
-								<p class="ajuda">PDF ou imagem. Aparecem em “Documentos” na página do acampamento.</p>
+								<p class="ajuda">PDF ou imagem.</p>
 							</div>
 						{:else if aba === 'campistas'}
 							{@render trilha('c')}
@@ -848,7 +832,7 @@
 			{#if listaDeErros.length > 0}
 				<span role="alert" class="err grande"><i>!</i><span>Corrija {listaDeErros.length === 1 ? '1 campo' : `${listaDeErros.length} campos`} para salvar: {listaDeErros.join(', ')}.</span></span>
 			{:else}
-				<span class="barra-texto"><span class="ponto" class:ponto-edicao={editando} aria-hidden="true"></span>{editando ? 'Salve quando quiser, de qualquer aba.' : 'Os campos com * são obrigatórios. Você pode criar o acampamento de qualquer aba.'}</span>
+				<span class="barra-texto"><span class="ponto" class:ponto-edicao={editando} aria-hidden="true"></span>{editando ? 'Salve de qualquer aba.' : 'Campos com * são obrigatórios.'}</span>
 			{/if}
 			<div class="barra-acoes">
 				<a href="/admin/atividades" class="btn b-azul b-grande">Cancelar</a>
@@ -876,30 +860,25 @@
 	{@const aviso = avisoDoPrazo(t)}
 
 	{#if editando && inscricoes > 0}
-		<p class="aviso av-azul"><i></i><span>Já há <strong>{plural(inscricoes, `inscrição de ${umDeles}`, `inscrições de ${quem}`)}</strong>. Mudanças nas datas valem também para elas.</span></p>
+		<p class="aviso av-azul"><i></i><span>Já há <strong>{plural(inscricoes, `inscrição de ${umDeles}`, `inscrições de ${quem}`)}</strong>. As datas novas valem para elas.</span></p>
 	{/if}
 	{#if sorteio.feito}
-		<p class="aviso av-amb"><i></i><span><strong>O sorteio de {quem} já foi feito{sorteio.em ? ` em ${dma(sorteio.em)}` : ''}.</strong> {t === 'c' ? 'Mudar as vagas ou a data prevista' : 'Mudar a data prevista'} não refaz o sorteio. Para refazer, use Inscritos e Sorteios.</span></p>
+		<p class="aviso av-amb"><i></i><span><strong>O sorteio de {quem} já foi feito{sorteio.em ? ` em ${dma(sorteio.em)}` : ''}.</strong> Mudar aqui não refaz o sorteio.</span></p>
 	{/if}
 
 	<div class="secao secao-linha">
 		<div class="secao">
 			<h2 class="h3">Inscrições e sorteio</h2>
-			<p class="ajuda">
-				{t === 'c'
-					? 'O sorteio é feito à mão pela organização, em Inscritos e Sorteios. A data aqui é a prevista: aparece no cronograma e no selo “Aguardando sorteio” até o sorteio ser feito.'
-					: 'Os servos têm datas próprias. O sorteio de servos completa as vagas que faltam em cada setor.'}
-			</p>
 		</div>
 		{#if t === 's'}
 			<div class="copiar">
 				<button type="button" class="btn b-azul" onclick={copiarDatasDosCampistas} disabled={!podeCopiar}>Copiar datas dos campistas</button>
-				{#if !podeCopiar}<span class="ajuda">Preencha primeiro as datas dos campistas.</span>{/if}
+				{#if !podeCopiar}<span class="ajuda">Preencha antes as datas dos campistas.</span>{/if}
 			</div>
 		{/if}
 	</div>
 	{#if t === 's' && copiou}
-		<p class="aviso av-azul" role="status"><i></i><span><strong>Datas copiadas dos campistas:</strong> abertura, fechamento, sorteio previsto e prazo. Você pode mudar qualquer uma.</span></p>
+		<p class="aviso av-azul" role="status"><i></i><span><strong>Datas copiadas dos campistas.</strong></span></p>
 	{/if}
 	<div class="grade3">
 		<div class="campo-bloco">
@@ -918,7 +897,7 @@
 			<label for="f-{t}sorteio" class="rotulo">Sorteio previsto <span class="req" aria-hidden="true">*</span></label>
 			<input id="f-{t}sorteio" type="date" class="campo" class:erro={erros[`${t}Sorteio`]} bind:value={f[`${t}Sorteio`]} aria-required="true" aria-invalid={!!erros[`${t}Sorteio`]} aria-describedby="{t}sorteio-ajuda e-{t}sorteio" />
 			{#if erros[`${t}Sorteio`]}<p id="e-{t}sorteio" class="err"><i>!</i>{erros[`${t}Sorteio`]}</p>{/if}
-			<p id="{t}sorteio-ajuda" class="ajuda">Data prevista. O sorteio é feito à mão em Inscritos e Sorteios.</p>
+			<p id="{t}sorteio-ajuda" class="ajuda">Data prevista. O sorteio é feito em Inscritos e Sorteios.</p>
 		</div>
 	</div>
 
@@ -926,13 +905,7 @@
 	{#if t === 'c'}
 		<div class="secao">
 			<h2 class="h3">Vagas</h2>
-			<p class="ajuda">
-				{!f.categoria
-					? 'Escolha a categoria na aba “O acampamento”: no Casais só há vagas de casais.'
-					: ehCasais
-						? 'No Casais, só há vagas de casais: o casal é sorteado junto e sai junto.'
-						: 'Pessoas casadas que se inscrevem fora do Casais entram como homem ou mulher.'}
-			</p>
+			{#if !f.categoria}<p class="ajuda">Escolha antes a categoria.</p>{/if}
 		</div>
 		<div class="vagas-linha">
 			{#if ehCasais}
@@ -953,7 +926,7 @@
 			<div class="total-vagas"><span class="rot">Total no sorteio</span><strong>{textoVagas}</strong></div>
 		</div>
 		{#if erros.vagas}<p id="e-vagas" class="err"><i>!</i>{erros.vagas}</p>{/if}
-		<p id="vagas-ajuda" class="ajuda">É o número de sorteados de cada grupo. O sorteio também escolhe o mesmo número de suplentes. Indicações (Base, Forania, Conselho) ficam fora dessa conta e não têm limite. Na página do acampamento aparece o total.</p>
+		<p id="vagas-ajuda" class="ajuda">Sorteados por grupo. Indicações não contam.</p>
 	{:else}
 		<div class="setores">
 			<span class="rot">Vagas de servos por setor</span>
@@ -961,21 +934,13 @@
 				<p class="ajuda">Escolha a categoria para ver os setores.</p>
 			{:else}
 				<strong class="setores-titulo">{plural(setores.length, 'setor', 'setores')}, {plural(vagasDeServos, 'vaga de servos', 'vagas de servos')}</strong>
-				<p class="ajuda">
-					{editando && setoresDaAtividade !== null
-						? `Deste acampamento (copiadas do modelo ${nomeCategoriaOriginal || nomeCategoria} na criação).${trocouCategoria ? ` Ao salvar, entram também os setores do modelo ${nomeCategoria}.` : ''}`
-						: `Vindas do modelo ${nomeCategoria}. São copiadas quando o acampamento é criado.`}
-				</p>
+				{#if !(editando && setoresDaAtividade !== null)}<p class="ajuda">Do modelo {nomeCategoria}.</p>{:else if trocouCategoria}<p class="ajuda">Ao salvar, entram também os setores do modelo {nomeCategoria}.</p>{/if}
 				{#if setores.length}
 					<ul class="pilulas">
 						{#each setores as s}<li>{s.nome} <strong>{s.vagas}</strong></li>{/each}
 					</ul>
 				{/if}
-				<p class="ajuda">
-					{editando
-						? 'As vagas por setor não são definidas aqui. Ajuste as deste acampamento na tela de equipes.'
-						: 'As vagas por setor não são definidas aqui. Depois de criar, ajuste as deste acampamento na tela de equipes; o modelo de cada categoria fica em Equipes de Servos › Modelo por categoria.'}
-				</p>
+				<p class="ajuda">As vagas por setor são ajustadas em Equipes de Servos.</p>
 				<div class="links">
 					{#if editando && pode('equipes')}<a href="/admin/equipes?atividade={activityId}" class="link">Ajustar a equipe deste acampamento</a>{/if}
 					{#if pode('setores')}<a href="/admin/equipes?aba=modelo" class="link">Ver o modelo por categoria</a>{/if}
@@ -989,7 +954,7 @@
 	<fieldset class="grupo">
 		<legend class="rotulo">Para {quem}, o acampamento é</legend>
 		<div role="radiogroup" aria-label="Para {quem}, o acampamento é" class="tipos">
-			{#each [[false, 'Gratuito', `Nenhum ${umDeles} paga.`], [true, 'Pago', `Cada ${umDeles} com vaga paga direto com a organização.`]] as [pago, nome, desc]}
+			{#each [[false, 'Gratuito', `Nenhum ${umDeles} paga.`], [true, 'Pago', `Paga direto à organização.`]] as [pago, nome, desc]}
 				<button type="button" role="radio" aria-checked={f[`${t}Pago`] === pago} class="tipo" class:sel={f[`${t}Pago`] === pago} onclick={() => (f[`${t}Pago`] = pago as boolean)}>
 					<span class="bolinha" aria-hidden="true"></span>
 					<span class="tipo-textos"><span class="tipo-nome">{nome}</span><span class="tipo-desc">{desc}</span></span>
@@ -1021,13 +986,12 @@
 			<p class="ajuda">
 				O formulário de {umDeles} do {nomeCategoria} é montado em
 				{#if pode('formularios')}<a href="/admin/formularios/{f.categoria}/{umDeles}" target="_blank" rel="noopener" class="link">Formulários ↗</a>{:else}Formulários{/if}.
-				Quem tem vaga precisa enviá-lo até o prazo.
 			</p>
 		{:else}
 			<p class="aviso av-amb"><i></i><span>
 				<strong>O formulário de {umDeles} do {nomeCategoria} ainda não existe.</strong> Monte em
 				{#if pode('formularios')}<a href="/admin/formularios/{f.categoria}/{umDeles}" target="_blank" rel="noopener" class="link">Formulários ↗</a>{:else}Formulários{/if}
-				antes do sorteio: sem ele, quem tem vaga não consegue enviar.
+				antes do sorteio.
 			</span></p>
 		{/if}
 	{/if}

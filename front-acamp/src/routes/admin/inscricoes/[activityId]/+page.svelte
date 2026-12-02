@@ -231,7 +231,7 @@
 			const res = await acao();
 			const dados = await res.json().catch(() => ({}));
 			if (!res.ok) {
-				erroJanela = dados.error ? `Não foi possível ${acaoTexto}: ${dados.error}` : `Não foi possível ${acaoTexto}. Nada mudou: tente de novo.`;
+				erroJanela = dados.error ? `Não foi possível ${acaoTexto}: ${dados.error}` : `Não foi possível ${acaoTexto}. Tente de novo.`;
 				return;
 			}
 			const msg = sucesso(dados);
@@ -239,7 +239,7 @@
 			await recarregar();
 			mostrarAviso(msg);
 		} catch {
-			erroJanela = `Não foi possível ${acaoTexto}. Nada mudou: tente de novo.`;
+			erroJanela = `Não foi possível ${acaoTexto}. Tente de novo.`;
 		} finally {
 			enviando = false;
 		}
@@ -252,7 +252,7 @@
 			() => apiFetch(caminhoDoSorteio(t), { method: 'POST' }),
 			refazendo ? 'sortear de novo' : 'realizar o sorteio',
 			(dados) => {
-				if (refazendo) return 'Sorteio refeito. O resultado anterior foi substituído.';
+				if (refazendo) return 'Sorteio refeito.';
 				if (t === 'Servo') return 'Sorteio de servos realizado.';
 				const comVaga = contarUnidades(dados.sorteados ?? []);
 				const fila = contarUnidades(dados.suplentes ?? []);
@@ -269,7 +269,7 @@
 			() =>
 				t === 'Servo'
 					? 'Resultado do sorteio de servos apagado.'
-					: 'Resultado do sorteio apagado. O acampamento voltou para “Aguardando sorteio”.'
+					: 'Resultado do sorteio apagado.'
 		);
 	}
 
@@ -286,11 +286,11 @@
 				const semPagar: string[] = dados.semPagar ?? [];
 				if (semPagar.length) {
 					const varios = semPagar.length > 1;
-					return `${alvo.nome} ${alvo.pessoas > 1 ? 'foram chamados' : 'foi chamado(a)'}. A vaga já estava paga por quem saiu: ${semPagar.join(' e ')} não ${varios ? 'precisam' : 'precisa'} pagar.`;
+					return `${alvo.nome} ${alvo.pessoas > 1 ? 'foram chamados' : 'foi chamado(a)'}. A vaga já estava paga: ${semPagar.join(' e ')} não ${varios ? 'precisam' : 'precisa'} pagar.`;
 				}
 				const verbo = alvo.pessoas > 1 ? 'foram chamados e têm' : 'foi chamado(a) e tem';
 				return dados.prazo
-					? `${alvo.nome} ${verbo} até ${dma(dados.prazo)} para enviar o formulário e pagar.`
+					? `${alvo.nome} ${verbo} até ${dma(dados.prazo)}.`
 					: `${alvo.nome} ${alvo.pessoas > 1 ? 'foram chamados' : 'foi chamado(a)'}.`;
 			}
 		);
@@ -351,12 +351,12 @@
 		if (janela.sorteio === 'Servo') {
 			const com = sorteio.servos.setores.reduce((t, x) => t + x.sorteados.length, 0);
 			const fila = sorteio.servos.setores.reduce((t, x) => t + x.suplentes.length, 0);
-			return `${plural(com, 'servo', 'servos')} com vaga e ${fila} na fila voltam a concorrer, e o sorteio é feito de novo com as vagas de cada setor.`;
+			return `${plural(com, 'servo', 'servos')} com vaga e ${fila} na fila voltam a concorrer.`;
 		}
 		const com = contarUnidades(sorteio.campistas.sorteados);
 		const fila = contarUnidades(sorteio.campistas.suplentes);
 		const un = casais ? plural(com, 'casal', 'casais') : plural(com, 'campista', 'campistas');
-		return `${un} com vaga e ${fila} na fila voltam a concorrer, e o sorteio é feito de novo com as vagas do cadastro (${vagasTxt}).`;
+		return `${un} com vaga e ${fila} na fila voltam a concorrer.`;
 	});
 
 	// ─── Avisos ───────────────────────────────────────────────────────────
@@ -420,15 +420,14 @@
 		<section class="fm-cartao centro" role="alert">
 			<span class="icone-erro" aria-hidden="true">!</span>
 			<p class="centro-titulo">Não foi possível carregar os inscritos.</p>
-			<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+			<p class="centro-texto">Verifique a conexão.</p>
 			<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregar}>Tentar novamente</button>
 		</section>
 	{:else if inscricoes.length === 0}
 		<section class="fm-cartao centro">
 			<img src={logoAsas} alt="" class="brasao" />
 			<p class="centro-titulo">Ninguém se inscreveu ainda.</p>
-			<p class="centro-texto">As inscrições aparecem aqui assim que as pessoas se inscreverem pelo site.</p>
-		</section>
+					</section>
 	{:else}
 		<div class="cartoes">
 			{#each cartoes as c (c.rot)}
@@ -525,9 +524,8 @@
 			<dt>Não concorrem</dt><dd>{resumoRealizar.naoConcorrem}</dd>
 		</dl>
 		<p class="ins-janela-texto">
-			O sistema sorteia os titulares e o mesmo número de suplentes, em ordem. Quem tiver vaga vê o resultado no site e precisa enviar o
-			formulário e pagar até <strong>{prazoDoSorteio ? dma(prazoDoSorteio) : 'o prazo do acampamento'}</strong>. O acampamento passa de
-			“Aguardando sorteio” para “Inscrições encerradas”.
+			Sorteia os titulares e o mesmo número de suplentes. Prazo do formulário e do pagamento:
+			<strong>{prazoDoSorteio ? dma(prazoDoSorteio) : 'o do acampamento'}</strong>.
 		</p>
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}
 		<div class="fm-janela-acoes">
@@ -544,7 +542,7 @@
 		<p class="ins-janela-texto">
 			Concorrem <strong>{plural(s.concorrem, 'servo', 'servos')}</strong> para
 			<strong>{plural(s.setores.reduce((t, x) => t + x.vacancies, 0), 'vaga', 'vagas')}</strong> em {plural(s.setores.length, 'setor', 'setores')}.
-			Cada setor sorteia as vagas que faltam e o mesmo número de suplentes. Indicados, quem já está na equipe e o servo geral não entram.
+			Cada setor sorteia as vagas que faltam e o mesmo número de suplentes.
 		</p>
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}
 		<div class="fm-janela-acoes">
@@ -575,10 +573,9 @@
 		<h2 id="t-apagar" class="fm-janela-titulo">Apagar o resultado do sorteio?</h2>
 		<p class="ins-janela-texto">
 			{#if t === 'Servo'}
-				Os servos sorteados e os suplentes saem das equipes e voltam a aguardar o sorteio. Quem foi colocado à mão na equipe continua.
+				Sorteados e suplentes saem das equipes.
 			{:else}
-				Sorteados, suplentes e não sorteados voltam para “Aguardando sorteio”, e o acampamento volta a mostrar “Aguardando sorteio” no
-				site.
+				Todos voltam para “Aguardando sorteio”.
 			{/if}
 			<strong>Não dá para desfazer.</strong>
 		</p>
@@ -600,11 +597,7 @@
 			<strong>{alvo.nome}</strong> (1º da fila de {alvo.fila}) {alvo.pessoas > 1 ? 'passam' : 'passa'} a ter a vaga e
 			{alvo.pessoas > 1 ? 'veem' : 'vê'} o aviso no site.
 		</p>
-		<dl class="ins-resumo"><dt>Novo prazo</dt><dd>{dataLonga(novoPrazo(alvo.tipo))}, para enviar o formulário e pagar</dd></dl>
-		<p class="ins-ajuda">
-			O formulário abre para {alvo.pessoas > 1 ? 'eles' : 'a pessoa'} agora: suplente na fila não responde. São 3 dias a partir de
-			hoje, sem passar do primeiro dia do acampamento. Se o prazo do acampamento for mais tarde, vale o do acampamento.
-		</p>
+		<dl class="ins-resumo"><dt>Novo prazo</dt><dd>{dataLonga(novoPrazo(alvo.tipo))}</dd></dl>
 		{#if alvo.formulario}<p class="ins-aviso azul"><span>Já tinha enviado o formulário: falta só o pagamento.</span></p>{/if}
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}
 		<div class="fm-janela-acoes">
@@ -620,8 +613,7 @@
 	<Janela idTitulo="t-desfazer" largura={600} faixa="#9B2C2C" alerta travada={enviando} onfechar={fechar}>
 		<h2 id="t-desfazer" class="fm-janela-titulo">Desfazer a indicação?</h2>
 		<p class="ins-janela-texto">
-			<strong>{i.user.name}</strong> perde a vaga garantida e volta para “Aguardando sorteio”. Se o sorteio já foi feito, fica sem resultado
-			até o sorteio ser refeito.
+			<strong>{i.user.name}</strong> perde a vaga garantida e volta para “Aguardando sorteio”.
 		</p>
 		{#if conjugeIndicado}<p class="ins-aviso amb"><span><strong>{conjugeIndicado.user.name}</strong> (cônjuge) também perde a indicação.</span></p>{/if}
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}

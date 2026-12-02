@@ -73,7 +73,7 @@
 		{#if s.realizado}
 			<p class="ins-sub">
 				{#if s.feito_em}Feito em <strong>{dataBr(s.feito_em)}</strong>{:else}Feito{/if}
-				(previsto para {dataBr(s.previsto)}). Completa as vagas que faltam em cada setor.
+				(previsto para {dataBr(s.previsto)}).
 			</p>
 		{:else}
 			<p class="ins-sub">Previsto para <strong>{dataBr(s.previsto)}</strong>. Ainda não foi feito.</p>
@@ -94,7 +94,7 @@
 {#if s.setores.length === 0}
 	<div class="sem-setores">
 		<p class="sem-setores-tit">Nenhum setor com vagas de sorteio.</p>
-		<p class="ins-ajuda">Sem vagas nos setores, não há sorteio de servos. Ligue os setores e ajuste as vagas deste acampamento em Equipes de Servos.</p>
+		<p class="ins-ajuda">Ajuste as vagas dos setores em Equipes de Servos.</p>
 		{#if pode('equipes')}<a href="/admin/equipes?atividade={atividadeId}" class="fm-btn fm-btn--contorno">Ir para Equipes de Servos</a>{/if}
 	</div>
 {:else}
@@ -138,7 +138,7 @@
 						'setor',
 						'setores'
 					)}</strong
-				>. Cada setor sorteia as vagas que faltam e o mesmo número de suplentes.
+				>, mais o mesmo número de suplentes.
 			</p>
 			{#each naoConcorreram as x (x.user_id)}
 				<p class="ins-aviso azul pequeno"><span><strong>{x.nome}</strong> não concorre. {motivoDaCidade(x.user_id, (x as { cidade?: string | null }).cidade)}</span></p>
@@ -243,10 +243,10 @@
 			<strong>Refazer ou apagar o resultado</strong>
 			{#if bloqueado}
 				<span id="bloq-servos" class="bloq"
-					><strong>Bloqueado:</strong> {bloqueioTxt}. Depois disso, o sorteio não pode ser refeito nem apagado.</span
+					><strong>Bloqueado:</strong> {bloqueioTxt}. O sorteio não pode mais ser refeito nem apagado.</span
 				>
 			{:else}
-				<span>Ninguém com vaga ou na fila enviou o formulário ou pagou.</span>
+				<span>Dá para refazer ou apagar enquanto ninguém enviar o formulário ou pagar.</span>
 			{/if}
 		</span>
 		<span class="refazer-botoes">

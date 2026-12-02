@@ -215,8 +215,6 @@
 {/if}
 <p class="ins-ajuda rodape">
 	{linhas.length === 1 ? '1 inscrição' : `${linhas.length} inscrições`} ·
-	{pode('usuarios') ? 'O nome abre a ficha da pessoa.' : ''}
-	{casais ? 'Casais aparecem juntos, ligados por um filete dourado.' : ''}
 </p>
 
 <style>

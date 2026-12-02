@@ -188,12 +188,11 @@
 	let trocouFormulario = $derived(editando && f.form !== formOriginal && !!f.form);
 
 	let frasResumo = $derived.by(() => {
-		if (!f.abre || !f.fecha) return 'Preencha as datas e as vagas para ver o resumo.';
+		if (!f.abre || !f.fecha) return 'Preencha as datas.';
 		const vagas = numero(f.vagas);
-		let r = `${f.abre <= hojeDia ? `As inscrições estão abertas desde ${dmx(f.abre)}` : `As inscrições abrem em ${dmx(f.abre)}`} e vão até ${dmx(f.fecha)}${vagas ? `, ou até acabarem as ${vagas} vagas` : ''}.`;
-		if (temFormulario) r += ' A vaga só fica garantida quando a pessoa envia o formulário.';
+		let r = `Inscrições: ${dmx(f.abre)} a ${dmx(f.fecha)}${vagas ? `, ${vagas} vagas` : ''}.`;
 		const val = dinheiro(f.valor);
-		if (f.pago && val && f.prazo) r += ` Cada pessoa paga ${brl(val)} até ${dmx(f.prazo)}; quem não paga perde a vaga.`;
+		if (f.pago && val && f.prazo) r += ` Pagamento de ${brl(val)} até ${dmx(f.prazo)}.`;
 		return r;
 	});
 
@@ -272,7 +271,7 @@
 			}
 			estado = 'normal';
 		} catch {
-			mensagemDoServidor = 'Não foi possível carregar o evento. Verifique sua conexão.';
+			mensagemDoServidor = 'Não foi possível carregar o evento. Tente de novo.';
 			estado = 'erroServidor';
 		}
 	}
@@ -326,16 +325,16 @@
 				titulo: 'Sem imagem',
 				ajuda:
 					imagemOriginal === 'atual'
-						? 'A imagem atual será removida quando você salvar. Sem imagem, o Início usa o vitral com o brasão.'
-						: 'Sem imagem, o Início usa o vitral com o brasão. Prefira foto na horizontal: o arco corta os cantos de cima.'
+						? 'A imagem será removida ao salvar.'
+						: 'Opcional. Prefira foto na horizontal.'
 			};
-		if (imagem === 'atual') return { titulo: 'Imagem atual', ajuda: 'É assim que ela aparece no arco do cartão.' };
+		if (imagem === 'atual') return { titulo: 'Imagem atual', ajuda: '' };
 		return {
 			titulo: arquivo ? `${arquivo.name} · ${tamanho(arquivo.size)}` : 'Nova imagem',
 			ajuda:
 				imagemOriginal === 'atual'
-					? 'A nova imagem substitui a atual quando você salvar.'
-					: 'É assim que ela aparece no arco do cartão.'
+					? 'Substitui a atual ao salvar.'
+					: ''
 		};
 	});
 
@@ -451,7 +450,7 @@
 				<div class="criado-corpo">
 					<span class="criado-ok" aria-hidden="true">✓</span>
 					<h1 class="criado-titulo">Evento criado!</h1>
-					<p class="criado-texto">“{f.nome}” já aparece no Início com o selo “{faseCriada}”.</p>
+					<p class="criado-texto">“{f.nome}” já aparece no Início.</p>
 					<div class="criado-acoes">
 						{#if idCriado}<a href="/dashboard/atividades/{idCriado}" class="btn b-ouro">Ver como o público vê</a>{/if}
 						<a href="/admin/atividades" class="btn b-azul b-grande">Ir para a Gestão de Atividades</a>
@@ -466,7 +465,7 @@
 			<div class="cabeca-textos">
 				<h1 class="titulo">{editando ? 'Editar evento' : 'Criar evento'}</h1>
 				<p class="subtitulo">
-					{editando ? f.nome : 'Vigília, tarde de formação, retiro, show: atividades sem sorteio, com vagas por ordem de inscrição.'}
+					{editando ? f.nome : 'Atividades sem sorteio: as vagas vão por ordem de inscrição.'}
 				</p>
 			</div>
 			{#if editando}<a href="/dashboard/atividades/{activityId}" target="_blank" rel="noopener" class="btn b-claro">Ver página do evento ↗</a>{/if}
@@ -474,7 +473,7 @@
 
 		{#if estado === 'erroServidor'}
 			<div class="erro-servidor" role="alert">
-				<span class="err grande"><i>!</i><span>{mensagemDoServidor || 'Não foi possível salvar o evento. Nada do que você preencheu foi perdido: tente de novo em alguns instantes.'}</span></span>
+				<span class="err grande"><i>!</i><span>{mensagemDoServidor || 'Não foi possível salvar. Tente de novo.'}</span></span>
 				{#if !mensagemDoServidor}<button type="button" class="btn b-perigo" onclick={salvar}>Tentar de novo</button>{/if}
 			</div>
 		{/if}
@@ -526,10 +525,7 @@
 										</button>
 									{/each}
 								</div>
-								<p class="ajuda">Aparece em “Público” no cartão e na página do evento. É só informação: não impede ninguém de se inscrever.</p>
-								{#if f.publico === 'Casais'}
-									<p class="aviso av-azul"><i></i><span>Cada pessoa se inscreve na própria conta. Quem é casado(a) ou vive em união estável informa o CPF do cônjuge ao se inscrever, em qualquer evento.</span></p>
-								{/if}
+								<p class="ajuda">Só informativo.</p>
 							</fieldset>
 
 							<fieldset class="grupo">
@@ -548,13 +544,13 @@
 									{/if}
 								</div>
 								{#if erros.faixa}<p id="e-faixa" class="err"><i>!</i>{erros.faixa}</p>{/if}
-								<p class="ajuda">A idade é contada no primeiro dia do evento. Quem estiver fora da faixa não consegue se inscrever. Deixe em branco para aceitar todas as idades.</p>
+								<p class="ajuda">Idade no primeiro dia do evento. Em branco = qualquer idade.</p>
 							</fieldset>
 
 							<div class="campo-bloco">
 								<label for="f-sobre" class="rotulo">Sobre o evento <span class="opc">opcional</span></label>
 								<textarea id="f-sobre" class="campo texto" rows="6" bind:value={f.sobre} placeholder="Programação, horário, o que levar..." aria-describedby="sobre-ajuda"></textarea>
-								<p id="sobre-ajuda" class="ajuda">Aparece na página do evento, do jeito que você escrever. Como as datas não têm hora, diga aqui o horário: “Começa às 19h”.</p>
+								<p id="sobre-ajuda" class="ajuda">Aparece na página do evento. Coloque o horário aqui.</p>
 							</div>
 
 							<div class="campo-bloco">
@@ -582,9 +578,9 @@
 							</div>
 						{:else if aba === 'datas'}
 							{#if editando && resumo.inscricoes > 0}
-								<p class="aviso av-azul"><i></i><span>Este evento já tem <strong>{resumo.inscricoes} {resumo.inscricoes === 1 ? 'inscrição' : 'inscrições'}</strong>. Mudanças nas datas e nas vagas valem também para elas.</span></p>
+								<p class="aviso av-azul"><i></i><span>Este evento já tem <strong>{resumo.inscricoes} {resumo.inscricoes === 1 ? 'inscrição' : 'inscrições'}</strong>. As mudanças valem para elas.</span></p>
 							{/if}
-							<div class="secao"><h2 class="h3">Quando acontece</h2><p class="ajuda">Só a data. Se o horário importa, escreva em “Sobre o evento”.</p></div>
+							<div class="secao"><h2 class="h3">Quando acontece</h2></div>
 							<div class="grade2">
 								<div class="campo-bloco">
 									<label for="f-ini" class="rotulo">Primeiro dia <span class="req" aria-hidden="true">*</span></label>
@@ -595,30 +591,30 @@
 									<label for="f-fim" class="rotulo">Último dia <span class="req" aria-hidden="true">*</span></label>
 									<input id="f-fim" type="date" class="campo" class:erro={erros.fim} bind:value={f.fim} aria-required="true" aria-invalid={!!erros.fim} aria-describedby="fim-ajuda e-fim" />
 									{#if erros.fim}<p id="e-fim" class="err"><i>!</i>{erros.fim}</p>{/if}
-									<p id="fim-ajuda" class="ajuda">Evento de um dia: deixe igual ao primeiro dia. No dia seguinte ao último, o evento sai do Início.</p>
+									<p id="fim-ajuda" class="ajuda">Evento de um dia: igual ao primeiro.</p>
 								</div>
 							</div>
 
 							<div class="divisoria"></div>
-							<div class="secao"><h2 class="h3">Inscrições</h2><p class="ajuda">A vaga é de quem conclui a inscrição primeiro.</p></div>
+							<div class="secao"><h2 class="h3">Inscrições</h2><p class="ajuda">Por ordem de inscrição.</p></div>
 							<div class="grade2">
 								<div class="campo-bloco">
 									<label for="f-abre" class="rotulo">Abertura <span class="req" aria-hidden="true">*</span></label>
 									<input id="f-abre" type="date" class="campo" class:erro={erros.abre} bind:value={f.abre} aria-required="true" aria-invalid={!!erros.abre} aria-describedby="abre-ajuda e-abre" />
 									{#if erros.abre}<p id="e-abre" class="err"><i>!</i>{erros.abre}</p>{/if}
-									<p id="abre-ajuda" class="ajuda">Abre às 00h00 deste dia. Até lá, o cartão mostra “Em breve”.</p>
+									
 								</div>
 								<div class="campo-bloco">
 									<label for="f-fecha" class="rotulo">Fechamento <span class="req" aria-hidden="true">*</span></label>
 									<input id="f-fecha" type="date" class="campo" class:erro={erros.fecha} bind:value={f.fecha} aria-required="true" aria-invalid={!!erros.fecha} aria-describedby="fecha-ajuda e-fecha" />
 									{#if erros.fecha}<p id="e-fecha" class="err"><i>!</i>{erros.fecha}</p>{/if}
-									<p id="fecha-ajuda" class="ajuda">Fecha às 23h59 deste dia. Pode ser o próprio primeiro dia do evento.</p>
+									<p id="fecha-ajuda" class="ajuda">Às 23h59.</p>
 								</div>
 								<div class="campo-bloco">
 									<label for="f-vagas" class="rotulo">Total de vagas <span class="req" aria-hidden="true">*</span></label>
 									<input id="f-vagas" type="number" min="1" inputmode="numeric" class="campo vagas" class:erro={erros.vagas} bind:value={f.vagas} aria-required="true" aria-invalid={!!erros.vagas} aria-describedby="vagas-ajuda e-vagas" />
 									{#if erros.vagas}<p id="e-vagas" class="err"><i>!</i>{erros.vagas}</p>{/if}
-									<p id="vagas-ajuda" class="ajuda">Acabadas as vagas, a inscrição fecha sozinha.</p>
+									
 								</div>
 								<div class="campo-bloco">
 									<label for="f-form" class="rotulo">Formulário de inscrição</label>
@@ -628,8 +624,8 @@
 									</select>
 									<p id="form-ajuda" class="ajuda">
 										{temFormulario
-											? 'A inscrição fica “em andamento” até a pessoa enviar o formulário. A vaga só é ocupada no envio.'
-											: 'Sem formulário, a inscrição conclui na hora e a vaga já é ocupada.'}
+											? 'A vaga só é ocupada quando a pessoa envia o formulário.'
+											: 'A vaga é ocupada na inscrição.'}
 									</p>
 									{#if pode('formularios')}
 										<div class="links">
@@ -640,7 +636,7 @@
 								</div>
 							</div>
 							{#if trocouFormulario}
-								<p class="aviso av-amb" role="status"><i></i><span><strong>Você trocou o formulário.</strong> Quem já se inscreveu também vai precisar enviar este formulário para concluir a inscrição.</span></p>
+								<p class="aviso av-amb" role="status"><i></i><span><strong>Formulário trocado.</strong> Quem já se inscreveu também terá de enviá-lo.</span></p>
 							{/if}
 
 							<div class="resumo">
@@ -649,12 +645,12 @@
 							</div>
 						{:else}
 							{#if editando && pagoOriginal && resumo.pagamentos > 0}
-								<p class="aviso av-azul"><i></i><span>Já há <strong>{resumo.pagamentos} {resumo.pagamentos === 1 ? 'pagamento registrado' : 'pagamentos registrados'}</strong>. Quem já pagou continua como “Pago”, mesmo que você mude o valor.</span></p>
+								<p class="aviso av-azul"><i></i><span>Já há <strong>{resumo.pagamentos} {resumo.pagamentos === 1 ? 'pagamento registrado' : 'pagamentos registrados'}</strong>. Quem já pagou continua pago.</span></p>
 							{/if}
 							<fieldset class="grupo">
 								<legend class="rotulo">O evento é</legend>
 								<div role="radiogroup" aria-label="O evento é" class="tipos">
-									{#each [[false, 'Gratuito', 'Ninguém paga. O site mostra “Gratuito”.'], [true, 'Pago', 'Cada pessoa paga direto com a organização, até o prazo.']] as [pago, nome, desc]}
+									{#each [[false, 'Gratuito', 'Ninguém paga.'], [true, 'Pago', 'Paga direto à organização.']] as [pago, nome, desc]}
 										<button type="button" role="radio" aria-checked={f.pago === pago} class="tipo" class:sel={f.pago === pago} onclick={() => (f.pago = pago as boolean)}>
 											<span class="bolinha" aria-hidden="true"></span>
 											<span class="tipo-textos"><span class="tipo-nome">{nome}</span><span class="tipo-desc">{desc}</span></span>
@@ -663,7 +659,7 @@
 								</div>
 							</fieldset>
 							{#if editando && pagoOriginal && !f.pago && resumo.pagamentos > 0}
-								<p class="aviso av-amb" role="status"><i></i><span><strong>Há {resumo.pagamentos} {resumo.pagamentos === 1 ? 'pagamento registrado' : 'pagamentos registrados'}.</strong> Se o evento ficar gratuito, esses registros continuam na lista de pagamentos, para a organização decidir se devolve o valor.</span></p>
+								<p class="aviso av-amb" role="status"><i></i><span><strong>Há {resumo.pagamentos} {resumo.pagamentos === 1 ? 'pagamento registrado' : 'pagamentos registrados'}.</strong> Eles continuam na lista de pagamentos.</span></p>
 							{/if}
 							{#if f.pago}
 								<div class="grade2">
@@ -679,20 +675,10 @@
 										<label for="f-prazo" class="rotulo">Prazo do pagamento <span class="req" aria-hidden="true">*</span></label>
 										<input id="f-prazo" type="date" class="campo" class:erro={erros.prazo} bind:value={f.prazo} aria-required="true" aria-invalid={!!erros.prazo} aria-describedby="prazo-ajuda e-prazo" />
 										{#if erros.prazo}<p id="e-prazo" class="err"><i>!</i>{erros.prazo}</p>{/if}
-										<p id="prazo-ajuda" class="ajuda">Até 23h59 deste dia, e no máximo até o primeiro dia do evento. Quem não paga perde a vaga.</p>
+										<p id="prazo-ajuda" class="ajuda">Até 23h59. Quem não paga perde a vaga 2 dias depois.</p>
 									</div>
 								</div>
-								<div class="como-funciona">
-									<span class="rot">Como funciona o pagamento</span>
-									<ul>
-										<li>A pessoa paga direto com a organização, em dinheiro ou Pix. O site não tem botão de pagar.</li>
-										<li>A equipe registra o pagamento em <strong>Inscritos e Sorteios › Pagamentos</strong>.</li>
-										<li>
-											A pessoa vê o prazo {f.prazo ? `“Pague até ${dmx(f.prazo)}”` : '“Pague até {prazo}”'}. O sistema só tira a vaga de quem não pagou
-											<strong>2 dias depois</strong>, em {f.prazo ? dmx(maisDias(f.prazo, 2)) : 'prazo + 2 dias'}, para dar tempo de registrar quem pagou no último dia.
-										</li>
-									</ul>
-								</div>
+								<p class="ajuda">Pagamento em dinheiro ou Pix, registrado em Inscritos e Sorteios › Pagamentos.</p>
 							{/if}
 						{/if}
 
@@ -712,7 +698,7 @@
 			{#if listaDeErros.length > 0}
 				<span role="alert" class="err grande"><i>!</i><span>Corrija {listaDeErros.length === 1 ? '1 campo' : `${listaDeErros.length} campos`} para salvar: {listaDeErros.join(', ')}.</span></span>
 			{:else}
-				<span class="barra-texto"><span class="ponto" class:ponto-edicao={editando} aria-hidden="true"></span>{editando ? 'Salve quando quiser, de qualquer aba.' : 'Os campos com * são obrigatórios. Você pode criar o evento de qualquer aba.'}</span>
+				<span class="barra-texto"><span class="ponto" class:ponto-edicao={editando} aria-hidden="true"></span>{editando ? 'Salve de qualquer aba.' : 'Campos com * são obrigatórios.'}</span>
 			{/if}
 			<div class="barra-acoes">
 				<a href="/admin/atividades" class="btn b-azul b-grande">Cancelar</a>
@@ -1305,25 +1291,6 @@
 	}
 	.dinheiro .campo {
 		padding-left: 48px;
-	}
-	.como-funciona {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-		padding: 18px 20px;
-		background: #fff;
-		border: 1px solid var(--borda-suave);
-		border-radius: 12px;
-	}
-	.como-funciona ul {
-		margin: 0;
-		padding: 0 0 0 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		font-size: 16px;
-		line-height: 1.45;
-		color: var(--tinta-2);
 	}
 	.continuar {
 		display: flex;

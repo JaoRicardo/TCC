@@ -111,7 +111,7 @@
 		const r = await acao();
 		salvandoCelula = false;
 		if (!r.ok) {
-			mostrarAviso('Não foi possível mudar as vagas. Nada mudou: tente de novo.', true);
+			mostrarAviso('Não foi possível mudar as vagas. Tente de novo.', true);
 			return;
 		}
 		await carregar(false);
@@ -152,7 +152,7 @@
 		enviando = false;
 		if (!r.ok) {
 			if (r.codigo === 'nome') erroNome = r.error;
-			else erroJanela = `Não foi possível ${acaoTexto}. Nada mudou: tente de novo.`;
+			else erroJanela = `Não foi possível ${acaoTexto}. Tente de novo.`;
 			return;
 		}
 		janela = null;
@@ -188,7 +188,7 @@
 	<section class="centro" role="alert">
 		<span class="icone-erro" aria-hidden="true">!</span>
 		<p class="centro-titulo">Não foi possível carregar o modelo.</p>
-		<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+		<p class="centro-texto">Verifique a conexão.</p>
 		<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={() => carregar()}>Tentar novamente</button>
 	</section>
 {:else}
@@ -196,8 +196,7 @@
 		<div class="topo-textos">
 			<h2 class="fm-h2">Modelo por categoria</h2>
 			<p class="ins-sub">
-				Os setores e as vagas que cada categoria recebe <strong>quando um acampamento é criado</strong>, ou quando a categoria de um acampamento
-				muda. Mudar o modelo não mexe nos acampamentos que já existem.
+				Setores e vagas que cada categoria recebe <strong>ao criar um acampamento</strong>. Não muda os que já existem.
 			</p>
 		</div>
 		<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={() => abrir({ tipo: 'novo' })}>+ Novo setor</button>
@@ -271,8 +270,7 @@
 		</div>
 	</div>
 	<p class="ins-ajuda">
-		Clique numa célula para mudar as vagas. “—” quer dizer que o setor não existe naquela categoria; deixe a célula vazia para tirar o setor
-		da categoria.
+		Clique numa célula para mudar as vagas. Vazia = sem o setor.
 	</p>
 {/if}
 
@@ -305,10 +303,10 @@
 			</fieldset>
 		</div>
 		{#if editando}
-			<p class="ins-ajuda">O novo nome aparece também nos acampamentos que já têm o setor.</p>
+			<p class="ins-ajuda">Muda também nos acampamentos que já existem.</p>
 		{:else}
 			<p class="ins-ajuda">
-				Interno: com os campistas (liturgia, música…). Externo: apoio (cozinha, limpeza…). Serve para agrupar os setores na tela.
+				Interno: com os campistas. Externo: apoio.
 			</p>
 			<div class="eq-campo-bloco">
 				<span class="eq-legenda sem-margem">Vagas em cada categoria <span class="eq-opc">deixe vazio onde o setor não existe</span></span>
@@ -349,7 +347,7 @@
 			</p>
 		{/if}
 		<p class="eq-texto eq-texto--menor">
-			Os acampamentos que já existem não mudam: quem tem esse setor continua com ele e com a equipe.
+			Os acampamentos que já existem não mudam.
 		</p>
 		<label class="ins-check"><input type="checkbox" bind:checked={entendo} disabled={enviando} />Entendo que não dá para desfazer</label>
 		{#if erroJanela}<p class="ins-aviso verm" role="alert"><span>{erroJanela}</span></p>{/if}

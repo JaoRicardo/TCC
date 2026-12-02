@@ -154,8 +154,7 @@
 			</p>
 		{:else}
 			<p class="ins-sub">
-				Previsto para <strong>{dataBr(s.previsto)}</strong>. Ainda não foi feito: o site mostra “Aguardando sorteio” até você
-				sortear aqui.
+				Previsto para <strong>{dataBr(s.previsto)}</strong>. Ainda não foi feito.
 			</p>
 		{/if}
 	</div>
@@ -208,8 +207,7 @@
 			</div>
 		{/each}
 		<p class="ins-ajuda nota-ambar">
-			“Chamar próximo” chama sempre o primeiro da fila do mesmo grupo. Ele ganha 3 dias para enviar o formulário e pagar, sem passar do
-			primeiro dia do acampamento.
+			“Chamar próximo” chama o primeiro da fila do grupo. Ele tem 3 dias para enviar o formulário e pagar.
 		</p>
 	</div>
 {/if}
@@ -218,7 +216,7 @@
 	<div class="indic-topo">
 		<span class="indic-txt">
 			<strong>Indicados · {s.casais ? plural(indicados.length, 'casal', 'casais') : indicados.length}</strong>
-			<span>Vaga garantida fora do sorteio. Não contam nas vagas e continuam valendo se o sorteio for refeito.</span>
+			<span>Vaga garantida, fora do sorteio.</span>
 		</span>
 		<button type="button" class="ins-acao" onclick={onindicar}>
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" /></svg>
@@ -247,8 +245,7 @@
 	<div class="ins-caixa ins-caixa--creme">
 		<span class="ins-rot">Quem concorre</span>
 		<p class="ins-texto-grande">
-			Concorrem <strong>{concorremTxt}</strong> para <strong>{vagasTxt}</strong>. O sorteio escolhe os titulares e o mesmo número de
-			suplentes, em ordem.
+			Concorrem <strong>{concorremTxt}</strong> para <strong>{vagasTxt}</strong>, mais o mesmo número de suplentes.
 		</p>
 		{#each naoConcorrem as u (u.pessoas[0].user_id)}
 			<p class="ins-aviso azul pequeno">
@@ -303,7 +300,7 @@
 			{#if naoSorteados.length}
 				<p class="corrido">{naoSorteados.map((u) => u.nome).join(', ')}.</p>
 			{:else}
-				<span class="ins-ajuda">Ninguém: todos os que concorreram têm vaga ou estão na fila.</span>
+				<span class="ins-ajuda">Ninguém.</span>
 			{/if}
 			{#if naoConcorreram.length}
 				<span class="ins-rot grupo-rot espaco">Não concorreram</span>
@@ -339,10 +336,10 @@
 			{#if bloqueado}
 				<span id="bloq-campistas" class="bloq">
 					<strong>Bloqueado:</strong>
-					{bloqueioTxt}. Depois disso, o sorteio não pode ser refeito nem apagado.
+					{bloqueioTxt}. O sorteio não pode mais ser refeito nem apagado.
 				</span>
 			{:else}
-				<span>Ninguém com vaga ou na fila enviou o formulário ou pagou. Ainda dá para sortear de novo ou apagar o resultado.</span>
+				<span>Dá para refazer ou apagar enquanto ninguém enviar o formulário ou pagar.</span>
 			{/if}
 		</span>
 		<span class="refazer-botoes">

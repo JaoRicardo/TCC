@@ -405,7 +405,7 @@
 			if (q.rascunho || condicaoMudou) await renumerarSecao(salva.secaoId);
 			return true;
 		} catch {
-			erroCartao = 'Não foi possível salvar a pergunta. Verifique sua conexão e tente de novo.';
+			erroCartao = 'Não foi possível salvar a pergunta. Tente de novo.';
 			return false;
 		} finally {
 			salvandoCartao = false;
@@ -474,7 +474,7 @@
 		if (!ok) return;
 		aberta = null;
 		ed = null;
-		avisar('Pergunta salva. O prazo já vale para os inscritos.');
+		avisar('Pergunta salva. O prazo já vale.');
 	}
 
 	// ─── Nova pergunta ───────────────────────────────────────────────────
@@ -604,7 +604,7 @@
 			);
 			if (resultados.some((r) => r.error)) throw new Error();
 		} catch {
-			avisar('Não foi possível salvar a nova ordem. A tela foi recarregada com a ordem salva.');
+			avisar('Não foi possível salvar a ordem.');
 			await recarregarPerguntas();
 		}
 	}
@@ -739,7 +739,7 @@
 			avisar('Pergunta duplicada.');
 			await renumerarSecao(nova.secaoId);
 		} catch {
-			erroCartao = 'Não foi possível duplicar a pergunta. Verifique sua conexão.';
+			erroCartao = 'Não foi possível duplicar a pergunta. Tente de novo.';
 		}
 	}
 
@@ -777,7 +777,7 @@
 				desfazerExclusao(q.id as number)
 			);
 		} catch {
-			erroModal = 'Não foi possível excluir a pergunta. Verifique sua conexão e tente de novo.';
+			erroModal = 'Não foi possível excluir a pergunta. Tente de novo.';
 		} finally {
 			ocupadoModal = false;
 		}
@@ -794,7 +794,7 @@
 			await recarregarPerguntas();
 			avisar(res.data.length > 1 ? `${res.data.length} perguntas restauradas.` : 'Pergunta restaurada.');
 		} catch {
-			avisar('Não foi possível desfazer a exclusão. Verifique sua conexão.');
+			avisar('Não foi possível desfazer a exclusão. Tente de novo.');
 		}
 	}
 
@@ -904,7 +904,7 @@
 				desfazerExclusaoDaSecao(secaoId, quando)
 			);
 		} catch {
-			erroModal = 'Não foi possível excluir as perguntas. Verifique sua conexão e tente de novo.';
+			erroModal = 'Não foi possível excluir as perguntas. Tente de novo.';
 		} finally {
 			ocupadoModal = false;
 		}
@@ -924,7 +924,7 @@
 			avisar(`${res.data.length} ${res.data.length === 1 ? 'pergunta restaurada' : 'perguntas restauradas'}.`);
 			mostrarSecao(secaoId);
 		} catch {
-			avisar('Não foi possível desfazer a exclusão. Verifique sua conexão.');
+			avisar('Não foi possível desfazer a exclusão. Tente de novo.');
 		}
 	}
 
@@ -944,7 +944,7 @@
 			modal = null;
 			avisar('Seção renomeada em todos os formulários.');
 		} catch {
-			erroModal = 'Não foi possível renomear a seção. Verifique sua conexão.';
+			erroModal = 'Não foi possível renomear a seção. Tente de novo.';
 		} finally {
 			ocupadoModal = false;
 		}
@@ -982,7 +982,7 @@
 			avisar(jaExistia ? `A seção “${secao.titulo}” já existia e foi adicionada.` : `Seção “${secao.titulo}” criada.`);
 			mostrarSecao(secao.id);
 		} catch {
-			erroModal = 'Não foi possível criar a seção. Verifique sua conexão.';
+			erroModal = 'Não foi possível criar a seção. Tente de novo.';
 		} finally {
 			ocupadoModal = false;
 		}
@@ -1064,7 +1064,7 @@
 		<section class="fm-cartao fm-centro" role="alert">
 			<span class="fm-erro-icone">!</span>
 			<p class="fm-centro-titulo">Não foi possível carregar o formulário.</p>
-			<p class="fm-sub">Verifique sua conexão com a internet e tente novamente.</p>
+			<p class="fm-sub">Verifique a conexão.</p>
 			<div class="acoes-linha">
 				<a class="fm-btn fm-btn--contorno fm-btn--grande" href="/admin/formularios">Voltar para a lista</a>
 				<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregar}>Tentar novamente</button>
@@ -1102,29 +1102,26 @@
 						{#each info.eventos as e, i (e.atividade_id)}{i ? ' · ' : ' '}<span class="selo-evento">Evento</span>
 							{e.nome}{e.fim_inscricoes ? `, inscrições até ${diaEMes(e.fim_inscricoes)}` : ''}{/each}.
 						{#if uso && salvas.length === 0}
-							<strong>Este formulário está vazio,</strong> então a inscrição no {uso.nome} conclui na hora. Ao salvar a primeira
-							pergunta, quem se inscreve passa a ter que enviar o formulário para concluir a inscrição.
+							<strong>Formulário vazio:</strong> a inscrição no {uso.nome} conclui na hora.
 						{:else}
 							As mudanças valem na hora.
 						{/if}
 					{:else}
 						<strong>Nenhum evento usa este formulário ainda.</strong>
 					{/if}
-					Para trocar o formulário de um evento, use Criar/Editar Evento.
 				</span>
 			</div>
 		{:else if uso && salvas.length > 0}
 			<div class="fm-aviso fm-aviso--azul">
 				<span>
 					<strong>Em uso no {uso.nome}.</strong> Prazo dos {info.quem}: {diaEMes(uso.prazo)} · {uso.enviados} de
-					{uso.total} já enviaram. As mudanças valem na hora: uma pergunta nova aparece em branco para quem já enviou.
+					{uso.total} já enviaram. As mudanças valem na hora.
 				</span>
 			</div>
 		{:else if uso}
 			<div class="fm-aviso fm-aviso--ambar">
 				<span>
-					<strong>O {uso.nome} está aberto e este formulário está vazio,</strong> então nenhum dos {uso.total}
-					{info.quem} perde a vaga pelo prazo. Ao salvar a primeira pergunta, o prazo de {diaEMes(uso.prazo)} passa a valer.
+					<strong>Formulário vazio e em uso no {uso.nome}.</strong> O prazo de {diaEMes(uso.prazo)} passa a valer com a primeira pergunta.
 				</span>
 			</div>
 		{/if}
@@ -1134,8 +1131,7 @@
 				<div class="vazio-arco"><img src={logoAsas} alt="" /></div>
 				<p class="vazio-titulo">Este formulário ainda não tem perguntas.</p>
 				<p class="fm-sub vazio-texto">
-					Enquanto estiver vazio, ninguém perde a vaga pelo prazo.{#if fontesDeImportacao.length && podeEditar}
-						O jeito mais rápido é copiar as perguntas de outro formulário e ajustar.{/if}
+					{#if fontesDeImportacao.length && podeEditar}Dá para copiar as perguntas de outro formulário.{/if}
 				</p>
 				{#if podeEditar}
 				<div class="acoes-linha">
@@ -1273,7 +1269,7 @@
 													}}
 												>
 													Excluir as perguntas desta seção…
-													<span class="fm-menu-nota">Só neste formulário. Dá para desfazer logo depois.</span>
+													<span class="fm-menu-nota">Só neste formulário.</span>
 												</button>
 												<button
 													type="button"
@@ -1403,7 +1399,7 @@
 											<div class="fm-aviso fm-aviso--ambar fm-aviso--pequeno">
 												<span>
 													<strong>{ed.respostas} {ed.respostas === 1 ? 'pessoa já respondeu' : 'pessoas já responderam'}.</strong>
-													Corrigir o texto de uma opção atualiza as respostas antigas. Remover uma opção apaga essa escolha de quem a marcou.
+													Remover uma opção apaga essa escolha das respostas.
 												</span>
 											</div>
 										{/if}
@@ -1417,7 +1413,7 @@
 													<span>↳ <strong>{filha.text}</strong> · aparece se marcar <strong>{opcaoQueMostra(filha)}</strong></span>
 												{:else}
 													<span class="dependentes-nota">
-														Nenhuma. Use para pedir detalhes só de quem marcar uma opção, como “Qual?” depois de “Tem alergia?”.
+														Nenhuma.
 													</span>
 												{/each}
 												{#if opcoesSalvas.length}
@@ -1597,7 +1593,7 @@
 					<div class="lateral-dir">
 						<span class="fm-rotulo">Só leitura</span>
 						<span class="lateral-nota">
-							Você pode ver as perguntas e as respostas, mas só quem tem a permissão “Formulários” muda as perguntas.
+							Só leitura.
 						</span>
 					</div>
 				{:else}
@@ -1652,8 +1648,7 @@
 				</li>
 				{#each original ? filhosDe(original) : [] as filha (filha.id)}
 					<li>
-						A pergunta condicional <strong>“{filha.text}”</strong> passa a aparecer sempre, porque uma pergunta de Arquivo não
-						pode ter perguntas que dependem dela.
+						<strong>“{filha.text}”</strong> passa a aparecer sempre.
 					</li>
 				{/each}
 			{:else}
@@ -1662,9 +1657,8 @@
 					<strong>{n === 1 ? 'deixa' : 'deixam'} de aparecer</strong> na aba Respostas e na planilha.
 				</li>
 			{/if}
-			<li>Quem já enviou não precisa reenviar: a pergunta aparece em branco para essa pessoa.</li>
-			<li>Se precisar da resposta nova de alguém, use “Pedir correção” na aba Respostas.</li>
-		</ul>
+			<li>Quem já enviou não precisa reenviar.</li>
+					</ul>
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" data-foco-inicial onclick={() => (modal = null)}>
 				Manter o tipo atual
@@ -1742,9 +1736,9 @@
 			{#if uso && saem.length === salvas.length}
 				<li>
 					{#if info?.evento}
-						O formulário fica vazio: enquanto estiver assim, <strong>a inscrição no {uso.nome} conclui na hora</strong>.
+						O formulário fica vazio: <strong>a inscrição no {uso.nome} conclui na hora</strong>.
 					{:else}
-						O formulário fica vazio: enquanto estiver assim, <strong>ninguém perde a vaga pelo prazo</strong> do {uso.nome}.
+						O formulário fica vazio: <strong>o prazo deixa de valer</strong> no {uso.nome}.
 					{/if}
 				</li>
 			{/if}
@@ -1780,22 +1774,13 @@
 		</div>
 		<ul class="fm-janela-lista">
 			{#if info.evento}
-				<li>Hoje o formulário está vazio, então a inscrição no evento conclui na hora.</li>
-				<li>
-					Ao salvar esta primeira pergunta, quem se inscreve passa a ter que enviar o formulário até
-					<strong>{diaEMes(uso.prazo)}</strong> para concluir a inscrição — inclusive quem já se inscreveu.
-				</li>
+				<li>Todos os inscritos, inclusive os atuais, terão de enviar até <strong>{diaEMes(uso.prazo)}</strong>.</li>
 				<li><strong class="texto-perigo">A vaga só fica garantida para quem enviar.</strong></li>
 			{:else}
-				<li>Hoje o formulário está vazio, então ninguém perde a vaga pelo prazo.</li>
-				<li>Ao salvar esta primeira pergunta, os {uso.total} {info.quem} passam a ter que enviar até <strong>{diaEMes(uso.prazo)}</strong>.</li>
+				<li>Os {uso.total} {info.quem} terão de enviar até <strong>{diaEMes(uso.prazo)}</strong>.</li>
 				<li><strong class="texto-perigo">Quem não enviar até lá perde a vaga.</strong></li>
 			{/if}
 		</ul>
-		<p class="fm-sub janela-nota">
-			Eles vão ver o formulário do jeito que estiver na hora. O ideal é montar todas as perguntas antes de abrir
-			{info.evento ? 'as inscrições' : 'o acampamento'}.
-		</p>
 		{#if erroCartao}<p class="fm-erro-linha" role="alert">{erroCartao}</p>{/if}
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" data-foco-inicial disabled={ocupadoModal} onclick={() => (modal = null)}>
@@ -1838,7 +1823,7 @@
 				<button type="submit" class="fm-btn fm-btn--ouro fm-btn--grande" disabled={!novaSecaoNome.trim() || ocupadoModal}>Criar seção</button>
 			</div>
 			<span class="janela-nota-pequena">
-				A seção nova fica disponível para todos os formulários. Se já existir uma com o mesmo nome, ela é reaproveitada.
+				Vale para todos os formulários.
 			</span>
 		</form>
 		{#if erroModal}<p class="fm-erro-linha" role="alert">{erroModal}</p>{/if}
@@ -1886,8 +1871,8 @@
 		fontes={fontesDeImportacao}
 		ativaPrazo={uso && salvas.length === 0
 			? info.evento
-				? `Este formulário está vazio e em uso no ${uso.nome}. Ao importar, quem se inscreve passa a ter que enviar o formulário até ${diaEMes(uso.prazo)} para concluir a inscrição — inclusive quem já se inscreveu.`
-				: `Este formulário está vazio e em uso. Ao importar, os ${uso.total} ${info.quem} passam a ter que enviar até ${diaEMes(uso.prazo)}. Quem não enviar até lá perde a vaga.`
+				? `Formulário em uso no ${uso.nome}: todos os inscritos terão de enviar até ${diaEMes(uso.prazo)}.`
+				: `Os ${uso.total} ${info.quem} terão de enviar até ${diaEMes(uso.prazo)}, ou perdem a vaga.`
 			: null}
 		onfechar={() => (modal = null)}
 		onimportado={importado}
@@ -2684,10 +2669,6 @@
 		font-size: 15px;
 		line-height: 1.4;
 		color: var(--tinta-3);
-	}
-
-	.janela-nota {
-		font-size: 16px;
 	}
 
 	.rotulo-campo {

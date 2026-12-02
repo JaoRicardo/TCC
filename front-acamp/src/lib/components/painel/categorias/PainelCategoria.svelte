@@ -54,7 +54,7 @@
 			rot: 'Formulário de campista',
 			ok: c.perguntasCampista > 0,
 			feito: plural(c.perguntasCampista, 'pergunta', 'perguntas') + '.',
-			vazio: 'Vazio: sem perguntas, ninguém perde a vaga pelo prazo.',
+			vazio: 'Sem perguntas.',
 			link: c.perguntasCampista > 0 ? 'Editar' : 'Montar',
 			href: editaFormularios ? `/admin/formularios/${c.id}/campista` : null
 		},
@@ -62,7 +62,7 @@
 			rot: 'Formulário de servo',
 			ok: c.perguntasServo > 0,
 			feito: plural(c.perguntasServo, 'pergunta', 'perguntas') + '.',
-			vazio: 'Vazio: sem perguntas, ninguém perde a vaga pelo prazo.',
+			vazio: 'Sem perguntas.',
 			link: c.perguntasServo > 0 ? 'Editar' : 'Montar',
 			href: editaFormularios ? `/admin/formularios/${c.id}/servo` : null
 		},
@@ -70,7 +70,7 @@
 			rot: 'Modelo de setores',
 			ok: c.setores > 0,
 			feito: `${plural(c.setores, 'setor', 'setores')} · ${plural(c.vagasSetores, 'vaga', 'vagas')}.`,
-			vazio: 'Sem setores: as equipes dos acampamentos começam sem setores.',
+			vazio: 'Sem setores.',
 			link: c.setores > 0 ? 'Ver o modelo' : 'Montar o modelo',
 			href: editaSetores ? '/admin/equipes?aba=modelo' : null
 		}
@@ -96,8 +96,7 @@
 		{#if novo}
 			<p class="ins-aviso azul" style="font-size:15px">
 				<span>
-					<strong>Categoria criada.</strong> Ela já aparece ao criar acampamentos. Para o primeiro acampamento dela sair completo, monte os
-					formulários e o modelo de setores aqui embaixo.
+					<strong>Categoria criada.</strong> Monte os formulários e o modelo de setores abaixo.
 				</span>
 			</p>
 		{/if}
@@ -119,20 +118,12 @@
 			<div><dt>Quem pode ser campista</dt><dd>{textos.campista}</dd></div>
 			<div><dt>Quem pode servir aqui</dt><dd>{textos.servo}</dd></div>
 			<div><dt>Quem foi campista aqui</dt><dd>{c.naEscada ? `Pode servir ${textoPodeServirEm(c, categorias)}.` : `Só no ${c.nome}.`}</dd></div>
-			<div>
-				<dt>Quem preenche o formulário</dt>
-				<dd>
-					{c.preenchidoPeloResponsavel
-						? 'O pai, a mãe ou o responsável. O formulário mostra “Dados da criança” e fala “a criança” em vez de “você”.'
-						: 'A própria pessoa.'}
-				</dd>
-			</div>
 		</dl>
 
 		<div class="cat-completar">
 			<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:8px">
 				<h3 class="cat-h3" style="font-size:21px">{falta ? `Para completar · falta ${falta} de 3` : 'Para completar · tudo pronto'}</h3>
-				<span style="font-size:14px;color:var(--tinta-3)">Não impede de criar acampamentos.</span>
+				
 			</div>
 			{#each passos as p (p.rot)}
 				<div class="cat-passo">

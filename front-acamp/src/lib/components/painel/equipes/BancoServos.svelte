@@ -45,8 +45,8 @@
 	const texto = $derived(
 		subtitulo ??
 			(sorteioFeito
-				? 'Inscritos como servo que não estão em nenhum setor: suplentes, não sorteados e quem desistiu de um lugar.'
-				: 'Inscritos como servo que ainda não estão em nenhum setor. Antes do sorteio, são quase todos.')
+				? 'Servos sem setor.'
+				: 'Servos sem setor.')
 	);
 </script>
 

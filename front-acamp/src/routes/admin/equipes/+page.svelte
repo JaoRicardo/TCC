@@ -110,7 +110,7 @@
 <div class="fm eq">
 	<div class="cabeca">
 		<h1 class="fm-h1">Equipes de Servos</h1>
-		<p class="fm-sub">A equipe de cada acampamento e o modelo de setores de cada categoria.</p>
+		<p class="fm-sub">Equipes dos acampamentos e modelo de setores.</p>
 	</div>
 
 	<div class="painel">
@@ -139,14 +139,14 @@
 			{:else if estadoLista === 'erro'}
 				<div class="centro" role="alert">
 					<p class="centro-titulo">Não foi possível carregar os acampamentos.</p>
-					<p class="centro-texto">Verifique sua conexão com a internet e tente novamente.</p>
+					<p class="centro-texto">Verifique a conexão.</p>
 					<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={carregarLista}>Tentar novamente</button>
 				</div>
 			{:else if !atual}
 				<div class="centro">
 					<p class="centro-titulo">Nenhum acampamento em andamento.</p>
 					<p class="centro-texto">
-						Quando um acampamento for criado, a equipe dele é montada aqui. Os já realizados abrem pela Gestão de Atividades.
+						Os já realizados abrem pela Gestão de Atividades.
 					</p>
 					{#if pode('acampamentos')}<a href="/admin/acampamentos/criar" class="fm-btn fm-btn--contorno">Criar acampamento</a>{/if}
 				</div>

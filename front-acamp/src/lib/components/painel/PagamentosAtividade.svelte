@@ -7,7 +7,6 @@
 	 */
 	import { apiFetch } from '$lib/api';
 	import { semAcento, digitosDeCpf, cpfContem } from '$lib/busca';
-	import { auth } from '$lib/stores/auth.svelte';
 	import Janela from '$lib/components/painel/Janela.svelte';
 	import {
 		avisoDeQuemSaiu,
@@ -123,11 +122,11 @@
 		if (p.situacao !== 'nao_pago') return null;
 		if (!p.precisaPagar)
 			return {
-				texto: `Ainda não precisa pagar: o prazo vale depois que ${evento ? 'concluir a inscrição' : 'enviar o formulário'}.`,
+				texto: `O prazo conta depois ${evento ? 'da inscrição' : 'do formulário'}.`,
 				tom: 'azul'
 			};
 		if (naFolga(p, agora) && p.prazo && p.limite)
-			return { texto: `O prazo terminou em ${dma(p.prazo)}. A vaga sai em ${dma(p.limite)} se o pagamento não for registrado até lá.`, tom: 'ambar' };
+			return { texto: `Prazo vencido em ${dma(p.prazo)}. Perde a vaga em ${dma(p.limite)}.`, tom: 'ambar' };
 		return null;
 	}
 
@@ -191,13 +190,13 @@
 		const p = i.pagamento;
 		const nome = i.user.name.split(' ')[0];
 		if (!p.precisaPagar || !p.prazo || !p.limite) return null;
-		if (agora <= paraData(p.prazo)) return { texto: `Depois de desfazer, ${nome} vai precisar pagar até ${dma(p.prazo)}.`, tom: 'azul' };
+		if (agora <= paraData(p.prazo)) return { texto: `${nome} terá de pagar até ${dma(p.prazo)}.`, tom: 'azul' };
 		if (agora <= paraData(p.limite))
 			return {
-				texto: `O prazo já terminou: se o pagamento não for registrado de novo até ${dma(p.limite)}, ${nome} perde a vaga.`,
+				texto: `Prazo vencido: sem pagamento até ${dma(p.limite)}, ${nome} perde a vaga.`,
 				tom: 'ambar'
 			};
-		return { texto: `O prazo e os 2 dias de folga já passaram: ao desfazer, ${nome} perde a vaga na hora.`, tom: 'vermelho' };
+		return { texto: `Prazo vencido: ao desfazer, ${nome} perde a vaga na hora.`, tom: 'vermelho' };
 	}
 
 	async function confirmarDesfazer() {
@@ -221,7 +220,6 @@
 		}
 	}
 
-	let eu = $derived((auth.user?.name ?? '').split(' ').slice(0, 2).join(' '));
 </script>
 
 <Janela idTitulo="t-pagamentos" largura={640} lateral faixa="var(--ouro)" travada={!!marcando || !!desfazendo} {onfechar}>
@@ -258,15 +256,13 @@
 				<div class="pg-vazio">
 					{#if busca.trim()}
 						<p class="vazio-titulo">Ninguém encontrado.</p>
-						<p>Nenhuma inscrição com “{busca.trim()}” neste filtro. Tente o filtro “Todos”.</p>
+						<p>Nenhuma inscrição com “{busca.trim()}” neste filtro.</p>
 						<button type="button" class="fm-link" onclick={() => (busca = '')}>Limpar a busca</button>
 					{:else if filtro === 'pagos'}
 						<p class="vazio-titulo">Nenhum pagamento registrado ainda.</p>
-						<p>Os pagamentos aparecem aqui assim que alguém da equipe marcar.</p>
-					{:else if filtro === 'naoPagos'}
+											{:else if filtro === 'naoPagos'}
 						<p class="vazio-titulo">Ninguém com pagamento pendente.</p>
-						<p>Todas as inscrições ativas estão pagas.</p>
-					{:else}
+											{:else}
 						<p class="vazio-titulo">Nenhuma inscrição com valor a pagar.</p>
 					{/if}
 				</div>
@@ -309,9 +305,6 @@
 				</article>
 			{/each}
 
-			<p class="pg-rodape">
-				Aparecem as inscrições ativas de quem tem valor a pagar, e quem perdeu a vaga por falta de pagamento. “Marcar como pago” vale mesmo antes de a pessoa precisar pagar.
-			</p>
 		</div>
 
 		{#if aviso}
@@ -332,7 +325,7 @@
 			<span class="conf-valor">{reais(p.valor)}</span>
 		</div>
 		{#if naFolga(p, agora) && p.prazo && p.limite}
-			<p class="fm-aviso fm-aviso--ambar">O prazo terminou em {dma(p.prazo)}, mas a vaga só sai em {dma(p.limite)}. Registrando agora, a vaga fica garantida.</p>
+			<p class="fm-aviso fm-aviso--ambar">Prazo vencido em {dma(p.prazo)}. Registrando agora, a vaga fica garantida.</p>
 		{/if}
 		<fieldset class="conf-grupo">
 			<legend class="conf-rotulo">Forma de pagamento <span class="req" aria-hidden="true">*</span></legend>
@@ -349,17 +342,14 @@
 			<label for="c-data" class="conf-rotulo">Data do pagamento <span class="req" aria-hidden="true">*</span></label>
 			<input id="c-data" type="date" max={hojeIso} class="fm-campo" class:erro={!!erroData} bind:value={data} aria-invalid={!!erroData} aria-describedby="c-data-ajuda c-data-erro" />
 			{#if erroData}<p id="c-data-erro" class="err"><i>!</i>{erroData}</p>{/if}
-			<p id="c-data-ajuda" class="ajuda">Hoje já vem preenchido. Mude se a pessoa pagou em outro dia.</p>
+			
 		</div>
 		<div class="conf-campo">
 			<label for="c-obs" class="conf-rotulo">Observação <span class="opc">opcional</span></label>
-			<textarea id="c-obs" class="fm-campo texto" rows="3" bind:value={observacao} placeholder="Ex.: pagou na secretaria; comprovante no WhatsApp da organização."></textarea>
+			<textarea id="c-obs" class="fm-campo texto" rows="3" bind:value={observacao} placeholder="Opcional"></textarea>
 		</div>
-		<p class="ajuda">
-			Fica registrado “Pago em {data ? dma(data) : '{data}'} · {forma ? FORMAS[forma] : '{forma}'} · registrado por {eu}”, aqui e no histórico da ficha da pessoa. A pessoa vê “Pago em {data ? dma(data) : '{data}'}” no site.
-		</p>
 		{#if erroServidor}
-			<p role="alert" class="fm-aviso aviso-vermelho">Não foi possível registrar o pagamento. Nada foi salvo: tente de novo.</p>
+			<p role="alert" class="fm-aviso aviso-vermelho">Não foi possível registrar. Tente de novo.</p>
 		{/if}
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" data-foco-inicial onclick={() => (marcando = null)} disabled={salvando}>Cancelar</button>
@@ -375,14 +365,13 @@
 	<Janela idTitulo="t-desfazer" faixa="#9b2c2c" travada={salvando} onfechar={() => (desfazendo = null)}>
 		<h2 id="t-desfazer" class="fm-janela-titulo">Desfazer o pagamento?</h2>
 		<p class="conf-texto">
-			O registro <strong>“{linhaDoPago(desfazendo.pagamento)}”</strong> será apagado, e a inscrição de {desfazendo.user.name} volta para “Não pago”. Use quando a marcação foi feita por engano.
+			<strong>“{linhaDoPago(desfazendo.pagamento)}”</strong> será apagado e {desfazendo.user.name} volta para “Não pago”.
 		</p>
 		{#if aviso2}
 			<p class="fm-aviso {aviso2.tom === 'vermelho' ? 'aviso-vermelho' : `fm-aviso--${aviso2.tom}`}">{aviso2.texto}</p>
 		{/if}
-		<p class="ajuda">A mudança fica no histórico da ficha da pessoa, com o seu nome.</p>
-		{#if erroServidor}
-			<p role="alert" class="fm-aviso aviso-vermelho">Não foi possível desfazer o pagamento. Nada mudou: tente de novo.</p>
+				{#if erroServidor}
+			<p role="alert" class="fm-aviso aviso-vermelho">Não foi possível desfazer. Tente de novo.</p>
 		{/if}
 		<div class="fm-janela-acoes">
 			<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" data-foco-inicial onclick={() => (desfazendo = null)} disabled={salvando}>Manter o pagamento</button>
@@ -653,12 +642,6 @@
 	}
 	.desfazer {
 		color: #9b2c2c;
-	}
-	.pg-rodape {
-		margin: 4px 0 0;
-		font-size: 14px;
-		line-height: 1.4;
-		color: #4f5468;
 	}
 	.pg-ok {
 		position: absolute;
