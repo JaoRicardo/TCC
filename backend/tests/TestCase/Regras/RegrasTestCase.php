@@ -74,7 +74,7 @@ abstract class RegrasTestCase extends TestCase
                 'required_category_id' => $requer === null ? null : $this->categorias[$requer],
             ])->id;
         }
-        foreach (['Solteiro', 'Namorando', 'União estável', 'Casado'] as $titulo) {
+        foreach (['Solteiro', 'União estável', 'Casado'] as $titulo) {
             $this->estadosCivis[$titulo] = $this->salvar('MaritalStatuses', ['title' => $titulo])->id;
         }
         foreach (['Sorteio', 'Forania', 'Conselho', 'Base'] as $metodo) {

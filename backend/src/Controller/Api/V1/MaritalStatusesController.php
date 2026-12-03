@@ -8,20 +8,13 @@ use Cake\Http\Response;
 
 class MaritalStatusesController extends ApiController
 {
-    public function initialize(): void
-    {
-        parent::initialize();
-
-        /** @var \App\Model\Table\MaritalStatusesTable $MaritalStatuses */
-        $this->MaritalStatuses = $this->fetchTable('MaritalStatuses');
-    }
-
-    // GET /api/v1/marital-statuses (público)
+    // GET /api/v1/marital-statuses (público). Os apagados ("Namorando" e
+    // "Separado", desde 2026-12-03) não aparecem.
     public function index(): Response
     {
         $this->request->allowMethod(['get']);
 
-        $statuses = $this->MaritalStatuses->find()
+        $statuses = $this->fetchTable('MaritalStatuses')->find()
             ->where(['deleted IS' => null])
             ->orderBy(['id' => 'ASC'])
             ->all()

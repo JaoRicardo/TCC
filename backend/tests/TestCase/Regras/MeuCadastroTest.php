@@ -37,7 +37,7 @@ class MeuCadastroTest extends RegrasTestCase
             'phone' => '(66) 99876-5432',
             'email' => 'ana.lima@exemplo.com',
             'birthday' => '1990-03-15', // ignorado
-            'marital_status_id' => $this->estadosCivis['Namorando'],
+            'marital_status_id' => $this->estadosCivis['União estável'],
             'cpf' => '52998224725', // ignorado
             'address' => ['city' => 'Poxoréu', 'cep' => '78800-000'],
         ]);

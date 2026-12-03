@@ -83,9 +83,19 @@ class UsersTable extends Table
             ->requirePresence('marital_status_id', 'create', 'Estado civil é obrigatório')
             ->notEmptyString('marital_status_id', 'Estado civil é obrigatório')
             ->integer('marital_status_id', 'Estado civil inválido')
-            ->greaterThan('marital_status_id', 0, 'Estado civil inválido');
+            ->greaterThan('marital_status_id', 0, 'Estado civil inválido')
+            ->add('marital_status_id', 'naLista', [
+                'rule' => fn($id) => $this->estadoCivilNaLista((int)$id),
+                'message' => 'Escolha um estado civil da lista.',
+            ]);
 
         return $validator;
+    }
+
+    /** Estado civil que ainda está na lista ("Namorando" e "Separado" saíram em 2026-12-03). */
+    public function estadoCivilNaLista(int $id): bool
+    {
+        return $this->getAssociation('MaritalStatuses')->getTarget()->exists(['id' => $id, 'deleted IS' => null]);
     }
 
     /** Nome de pessoa não leva número (cadastro, Meu cadastro e ficha no painel). */

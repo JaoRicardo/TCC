@@ -512,7 +512,7 @@ class UsersController extends ApiController
             $erro('sex', 'Preencha este campo.');
         }
         if ($dados['marital_status_id'] > 0
-            && !$this->fetchTable('MaritalStatuses')->exists(['id' => $dados['marital_status_id']])) {
+            && !$this->Users->estadoCivilNaLista($dados['marital_status_id'])) {
             $erro('marital_status_id', 'Preencha este campo.');
         }
         if ($dados['phone'] !== '' && (strlen($dados['phone']) < 10 || strlen($dados['phone']) > 11)) {

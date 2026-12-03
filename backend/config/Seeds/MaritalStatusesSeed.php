@@ -22,11 +22,9 @@ class MaritalStatusesSeed extends BaseSeed
     {
         $data = [
             ['title' => 'Solteiro', 'created' => date('Y-m-d H:i:s'), 'modified' => date('Y-m-d H:i:s')],
-            ['title' => 'Namorando', 'created' => date('Y-m-d H:i:s'), 'modified' => date('Y-m-d H:i:s')],
             ['title' => 'União estável', 'created' => date('Y-m-d H:i:s'), 'modified' => date('Y-m-d H:i:s')],
             ['title' => 'Casado', 'created' => date('Y-m-d H:i:s'), 'modified' => date('Y-m-d H:i:s')],
             ['title' => 'Viúvo', 'created' => date('Y-m-d H:i:s'), 'modified' => date('Y-m-d H:i:s')],
-            ['title' => 'Separado', 'created' => date('Y-m-d H:i:s'), 'modified' => date('Y-m-d H:i:s')],
             ['title' => 'Divorciado', 'created' => date('Y-m-d H:i:s'), 'modified' => date('Y-m-d H:i:s')],
             ['title' => 'Segunda união', 'created' => date('Y-m-d H:i:s'), 'modified' => date('Y-m-d H:i:s')],
         ];

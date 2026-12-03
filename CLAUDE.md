@@ -82,7 +82,7 @@ Config/secrets live in `backend/config/.env` (DB, JWT secret) and `front-acamp/.
 
 ### Backend pitfalls that have bitten this project
 
-- **Never hardcode lookup-table ids** (`selection_methods`, `marital_statuses`, `categories`): seed order has changed more than once. Look them up by `title`/name (see `getRaffleMethodId()`, `getCasadoMaritalStatusId()`).
+- **Never hardcode lookup-table ids** (`selection_methods`, `marital_statuses`, `categories`): seed order has changed more than once. Look them up by `title`/name (see `getRaffleMethodId()`, `getCasadoMaritalStatusId()`). Marital statuses "Namorando" and "Separado" were removed (user decision 2026-12-03, migration `TirarNamorandoESeparado`: soft-deleted, their people moved to Solteiro with a "Sistema" line in the ficha); `UsersTable::estadoCivilNaLista` refuses a deleted status in cadastro, Meu cadastro and ficha (`EstadoCivilTest`).
 - **Never branch on a category's name** (`'Casais'`, `'Juvenil'`, `'Mirim'`…): categories can be created and renamed in Gestão › Categorias. Use the rule columns (`couples_only`, `accepts_married`, `min_age`/`max_age`, `in_hierarchy` + `position`, `required_category_id`, `filled_by_guardian`) via `CategoriasService`.
 - Once a query has `contain()`, qualify columns in `where()` with the table name (`'PreRegistrations.id' => ...`) or MySQL throws ambiguous-`id` errors.
 - Response envelopes are inconsistent across endpoints (`data` vs `activity` vs `categories` …). When a screen "loads empty" with no error, check the real response shape before suspecting the DB.
