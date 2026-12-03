@@ -10,6 +10,8 @@ export interface PerguntaFormulario {
 	text: string;
 	type: string;
 	isRequired: boolean;
+	/** Dado sensível da LGPD (saúde, religião…): o envio pede autorização. */
+	isSensitive?: boolean;
 	order: number;
 	dependsOnOptionId: number | null;
 	options: OpcaoPergunta[];
@@ -105,6 +107,8 @@ export interface FormularioData {
 	respondido: boolean;
 	/** Primeiro envio (YYYY-MM-DDTHH:mm); null em envios de antes de o sistema guardar a data. */
 	enviado_em: string | null;
+	/** Quando autorizou o uso das respostas sensíveis (null = ainda não). */
+	consentimento_em?: string | null;
 	total_perguntas: number;
 	prazo: PrazoFormulario | null;
 	perfil: PerfilConfirmacao;
@@ -125,11 +129,13 @@ export async function getFormulario(
 
 export async function salvarFormulario(
 	preRegId: number | string,
-	answers: { question_id: number; answer: string }[]
+	answers: { question_id: number; answer: string }[],
+	/** Autorização das respostas sensíveis (LGPD, art. 11). */
+	consentimentoDadosSensiveis = false
 ): Promise<{ success: boolean; error?: string; pagamento?: PagamentoInscricao; correcaoEnviada?: boolean }> {
 	const res = await apiFetch(`/inscricoes/${preRegId}/formulario`, {
 		method: 'POST',
-		body: JSON.stringify({ answers })
+		body: JSON.stringify({ answers, consentimento_dados_sensiveis: consentimentoDadosSensiveis })
 	});
 	const data = await res.json();
 	if (res.ok) return { success: true, pagamento: data.pagamento, correcaoEnviada: !!data.correcao_enviada };

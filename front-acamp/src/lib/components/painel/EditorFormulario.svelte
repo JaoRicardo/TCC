@@ -59,6 +59,8 @@
 		text: string;
 		type: string;
 		is_required: boolean;
+		/** Dado sensível da LGPD (saúde, religião…): quem responde autoriza no envio. */
+		is_sensitive: boolean;
 		order: number;
 		/** Opção da pergunta pai que faz esta aparecer (pergunta condicional). */
 		dependsOn: number | null;
@@ -186,6 +188,7 @@
 			text: p.text,
 			type: p.type,
 			is_required: p.is_required,
+			is_sensitive: !!p.is_sensitive,
 			order: p.order,
 			dependsOn: p.depends_on_option_id,
 			opcoes: p.options.map((o) => ({ id: o.id, text: o.text })),
@@ -344,6 +347,7 @@
 			original.text !== q.text ||
 			original.type !== q.type ||
 			original.is_required !== q.is_required ||
+			original.is_sensitive !== q.is_sensitive ||
 			original.dependsOn !== q.dependsOn ||
 			JSON.stringify(opcoesParaSalvar(original)) !== JSON.stringify(opcoesParaSalvar(q))
 		);
@@ -372,6 +376,7 @@
 							text: q.text.trim(),
 							type: q.type,
 							is_required: q.is_required,
+							is_sensitive: q.is_sensitive,
 							options: ehEscolha(q.type) ? opcoesParaSalvar(q) : [],
 							depends_on_option_id: q.dependsOn
 						})
@@ -379,6 +384,7 @@
 							text: q.text.trim(),
 							type: q.type,
 							is_required: q.is_required,
+							is_sensitive: q.is_sensitive,
 							depends_on_option_id: q.dependsOn,
 							...(q.type !== 'sim_nao' ? { options: opcoesParaSalvar(q) } : {})
 						})
@@ -498,6 +504,7 @@
 			text: '',
 			type: 'texto',
 			is_required: true,
+			is_sensitive: false,
 			order: 0,
 			dependsOn,
 			opcoes: [],
@@ -720,6 +727,7 @@
 					text: `${q.text} (cópia)`,
 					type: q.type,
 					is_required: q.is_required,
+					is_sensitive: q.is_sensitive,
 					options: ehEscolha(q.type) ? opcoesParaSalvar(q).map((o) => ({ id: null, text: o.text })) : [],
 					depends_on_option_id: q.dependsOn
 				})
@@ -1504,6 +1512,17 @@
 													<span class="chave-trilho" class:chave-trilho--on={ed.is_required}><span class="chave-bola"></span></span>
 													Obrigatória
 												</button>
+												<button
+													type="button"
+													role="switch"
+													aria-checked={ed.is_sensitive}
+													class="chave"
+													title="Saúde, religião e outros dados sensíveis da LGPD: quem responde autoriza no envio."
+													onclick={() => ed && (ed.is_sensitive = !ed.is_sensitive)}
+												>
+													<span class="chave-trilho" class:chave-trilho--on={ed.is_sensitive}><span class="chave-bola"></span></span>
+													Dado sensível
+												</button>
 												<button type="button" class="fm-btn fm-btn--ouro concluir" disabled={salvandoCartao} onclick={concluir}>
 													{#if salvandoCartao}<span class="fm-spinner fm-spinner--pequeno"></span>Salvando...{:else}Concluir{/if}
 												</button>
@@ -1566,6 +1585,7 @@
 													<span class="fechado-linha2">{linhaDois(q)}</span>
 												</span>
 												{#if !q.is_required}<span class="selo-opcional">Opcional</span>{/if}
+												{#if q.is_sensitive}<span class="selo-opcional">Dado sensível</span>{/if}
 												{#if q.rascunho}<span class="selo-rascunho">Não salva</span>{/if}
 											</button>
 										</div>

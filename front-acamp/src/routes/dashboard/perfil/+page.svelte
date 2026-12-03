@@ -380,6 +380,14 @@
 				</div>
 				<a href="/dashboard/perfil/senha" class="btn btn--contorno">Alterar senha</a>
 			</section>
+
+			<section class="cartao cartao--linha">
+				<div class="cartao-cabeca">
+					<h2>Privacidade</h2>
+					<p class="nota">Como usamos e protegemos os seus dados.</p>
+				</div>
+				<a href="/privacidade" class="btn btn--contorno">Aviso de Privacidade</a>
+			</section>
 		{/if}
 	</main>
 </div>

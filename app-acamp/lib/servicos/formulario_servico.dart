@@ -55,12 +55,15 @@ class FormularioServico {
   /// de uma correção pedida pela organização.
   static Future<ResultadoDoEnvio<bool>> enviar(
     int inscricaoId,
-    List<Map<String, dynamic>> respostas,
-  ) async {
+    List<Map<String, dynamic>> respostas, {
+    bool consentimentoDadosSensiveis = false,
+  }) async {
     final RespostaApi resposta;
     try {
       resposta = await api.post('/inscricoes/$inscricaoId/formulario', {
         'answers': respostas,
+        // Autorização das respostas sensíveis (LGPD, art. 11).
+        'consentimento_dados_sensiveis': consentimentoDadosSensiveis,
       });
     } on SemConexao {
       return const ResultadoDoEnvio(semConexao: true);

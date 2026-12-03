@@ -10,6 +10,7 @@ use App\Model\Table\UsersTable;
 use App\Service\JwtService;
 use App\Service\RetiradaDoSorteioService;
 use Cake\Http\Response;
+use Cake\I18n\DateTime;
 
 #[AllowDynamicProperties]
 class UsersController extends ApiController
@@ -60,9 +61,15 @@ class UsersController extends ApiController
             ],
         ]);
 
-        if ($user->hasErrors()) {
-            return $this->apiResponse(['errors' => $user->getErrors()], 422);
+        // LGPD (arts. 8º e 9º): a conta só é criada com o Aviso de Privacidade aceito.
+        $erros = $user->getErrors();
+        if (!filter_var($data['aceite_privacidade'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $erros['aceite_privacidade'] = ['_required' => 'Para criar a conta, aceite o Aviso de Privacidade'];
         }
+        if ($erros) {
+            return $this->apiResponse(['errors' => $erros], 422);
+        }
+        $user->privacy_accepted_at = DateTime::now();
 
         if (!$this->Users->save($user)) {
             return $this->apiResponse(['errors' => $user->getErrors()], 422);

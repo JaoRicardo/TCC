@@ -695,3 +695,46 @@ select.ac-input.ac-vazio {
 		display: none;
 	}
 }
+
+/* ─── Criar conta: aceite do Aviso de Privacidade (LGPD) ───────── */
+.ac-aceite {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	border: 1px solid var(--borda-suave);
+	border-radius: 12px;
+	background: var(--dourado-suave);
+	font-size: 16px;
+	line-height: 1.4;
+}
+
+.ac-aceite input {
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	flex: none;
+	accent-color: var(--azul);
+}
+
+.ac-aceite.ac-com-erro {
+	border-color: var(--erro-borda);
+	background: var(--erro-campo-fundo);
+}
+
+.ac-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-weight: 700;
+	color: var(--azul);
+	text-decoration: underline;
+	text-decoration-color: var(--ouro);
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.ac-link:hover {
+	color: var(--ouro-texto);
+}

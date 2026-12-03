@@ -109,6 +109,9 @@ class QuestionsTable extends Table
             ->notEmptyString('is_required');
 
         $validator
+            ->boolean('is_sensitive');
+
+        $validator
             ->boolean('accept_generic_answer')
             ->notEmptyString('accept_generic_answer');
 

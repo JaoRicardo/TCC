@@ -114,6 +114,24 @@ List<Map<String, dynamic>> respostasParaEnviar(Formulario f, Respostas r) {
   ];
 }
 
+/// Perguntas marcadas como dado sensível (saúde, religião…) que vão no envio:
+/// visíveis e respondidas. Com alguma, o envio pede a autorização (LGPD,
+/// art. 11). Igual a `sensiveisRespondidas` do site (lib/privacidade.ts).
+List<Pergunta> sensiveisRespondidas(Formulario f, Respostas r) {
+  final donos = donoDasOpcoes(f);
+  return [
+    for (final q in f.todasAsPerguntas)
+      if (q.sensivel && perguntaVisivel(q, r, donos) && !semResposta(q, r)) q,
+  ];
+}
+
+/// Texto da autorização no fim do formulário (o responsável fala pela criança).
+String textoDaAutorizacao(bool peloResponsavel) => peloResponsavel
+    ? 'Como responsável, autorizo a organização a usar estas respostas da '
+          'criança para cuidar dela durante a atividade.'
+    : 'Autorizo a organização a usar estas respostas para cuidar de mim '
+          'durante a atividade.';
+
 /// As respostas como estão no servidor (arquivo: o id do arquivo guardado).
 Respostas respostasDoServidor(Formulario f) => {
   for (final q in f.todasAsPerguntas)

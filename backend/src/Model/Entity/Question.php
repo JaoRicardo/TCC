@@ -15,6 +15,7 @@ use Cake\ORM\Entity;
  * @property int $order
  * @property string $type
  * @property bool $is_required
+ * @property bool $is_sensitive
  * @property bool $accept_generic_answer
  * @property int $section_id
  * @property int|null $depends_on_option_id
@@ -38,6 +39,7 @@ class Question extends Entity
         'order' => true,
         'type' => true,
         'is_required' => true,
+        'is_sensitive' => true,
         'accept_generic_answer' => true,
         'section_id' => true,
         'depends_on_option_id' => true,

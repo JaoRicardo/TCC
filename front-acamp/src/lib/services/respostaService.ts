@@ -19,6 +19,8 @@ export interface PerguntaDoFormulario {
 	text: string;
 	type: string;
 	is_required: boolean;
+	/** Dado sensível da LGPD (saúde, religião…). */
+	is_sensitive?: boolean;
 	depends_on_option_id: number | null;
 	section: { id: number; titulo: string };
 	options: { id: number; text: string }[];
@@ -39,6 +41,8 @@ export interface PessoaComRespostas {
 	enviado_em: string | null;
 	/** Última vez que mexeu nas respostas. */
 	atualizado_em: string | null;
+	/** Quando autorizou o uso das respostas sensíveis (LGPD); null = não houve. */
+	consentimento_em?: string | null;
 	/** id da pergunta → resposta gravada (escolha = id da opção; múltipla = JSON de ids; arquivo = id do arquivo). */
 	respostas: Record<string, string>;
 	/** id da pergunta de arquivo → o arquivo enviado. */

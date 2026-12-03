@@ -13,6 +13,8 @@ use Migrations\BaseSeed;
  * '{categoria}' no texto é trocado pelo nome da categoria (FAC ou Juvenil).
  *
  * Perguntas com 'depende_de' só aparecem quando a pergunta indicada é respondida com "Sim".
+ *
+ * 'sensivel' = dado sensível da LGPD (saúde, religião): a pessoa autoriza o uso no envio.
  */
 class FormulariosSeed extends BaseSeed
 {
@@ -35,9 +37,9 @@ class FormulariosSeed extends BaseSeed
         'Escolaridade' => [
             ['texto' => 'Onde estuda?', 'tipo' => 'texto', 'obrigatoria' => true],
             ['texto' => 'Ano', 'tipo' => 'texto', 'obrigatoria' => true],
-            ['texto' => 'Qual igreja e paróquia você frequenta', 'tipo' => 'texto', 'obrigatoria' => true],
-            ['chave' => 'sacramento', 'texto' => 'Possui algum sacramento?', 'tipo' => 'sim_nao', 'obrigatoria' => true],
-            ['texto' => 'Quais sacramentos?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'sacramento'],
+            ['texto' => 'Qual igreja e paróquia você frequenta', 'tipo' => 'texto', 'obrigatoria' => true, 'sensivel' => true],
+            ['chave' => 'sacramento', 'texto' => 'Possui algum sacramento?', 'tipo' => 'sim_nao', 'obrigatoria' => true, 'sensivel' => true],
+            ['texto' => 'Quais sacramentos?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'sacramento', 'sensivel' => true],
             ['texto' => 'Turma', 'tipo' => 'texto', 'obrigatoria' => true],
             ['texto' => 'Técnico', 'tipo' => 'texto', 'obrigatoria' => false],
             ['texto' => 'Período', 'tipo' => 'texto', 'obrigatoria' => true],
@@ -66,14 +68,14 @@ class FormulariosSeed extends BaseSeed
         'Informações de Saúde' => [
             ['texto' => 'Altura (cm)', 'tipo' => 'numero', 'obrigatoria' => true],
             ['texto' => 'Peso (kg)', 'tipo' => 'numero', 'obrigatoria' => true],
-            ['chave' => 'remedio', 'texto' => 'Toma algum remédio controlado?', 'tipo' => 'sim_nao', 'obrigatoria' => true],
-            ['texto' => 'Qual remédio?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'remedio'],
-            ['chave' => 'restricao_medica', 'texto' => 'Possui alguma restrição médica ou fez alguma cirurgia recente?', 'tipo' => 'sim_nao', 'obrigatoria' => true],
-            ['texto' => 'Qual?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'restricao_medica'],
-            ['chave' => 'alergia', 'texto' => 'Possui alguma alergia?', 'tipo' => 'sim_nao', 'obrigatoria' => true],
-            ['texto' => 'Qual alergia?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'alergia'],
-            ['chave' => 'restricao_alimentar', 'texto' => 'Possui alguma restrição alimentar?', 'tipo' => 'sim_nao', 'obrigatoria' => true],
-            ['texto' => 'Qual restrição?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'restricao_alimentar'],
+            ['chave' => 'remedio', 'texto' => 'Toma algum remédio controlado?', 'tipo' => 'sim_nao', 'obrigatoria' => true, 'sensivel' => true],
+            ['texto' => 'Qual remédio?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'remedio', 'sensivel' => true],
+            ['chave' => 'restricao_medica', 'texto' => 'Possui alguma restrição médica ou fez alguma cirurgia recente?', 'tipo' => 'sim_nao', 'obrigatoria' => true, 'sensivel' => true],
+            ['texto' => 'Qual?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'restricao_medica', 'sensivel' => true],
+            ['chave' => 'alergia', 'texto' => 'Possui alguma alergia?', 'tipo' => 'sim_nao', 'obrigatoria' => true, 'sensivel' => true],
+            ['texto' => 'Qual alergia?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'alergia', 'sensivel' => true],
+            ['chave' => 'restricao_alimentar', 'texto' => 'Possui alguma restrição alimentar?', 'tipo' => 'sim_nao', 'obrigatoria' => true, 'sensivel' => true],
+            ['texto' => 'Qual restrição?', 'tipo' => 'texto', 'obrigatoria' => false, 'depende_de' => 'restricao_alimentar', 'sensivel' => true],
             ['texto' => 'Qual tamanho de camiseta que você usa?', 'tipo' => 'unica_escolha', 'obrigatoria' => true, 'opcoes' => ['PP', 'P', 'M', 'G', 'GG', 'XG']],
         ],
     ];
@@ -120,6 +122,7 @@ class FormulariosSeed extends BaseSeed
                         'order' => $i + 1,
                         'type' => $p['tipo'],
                         'is_required' => (int)$p['obrigatoria'],
+                        'is_sensitive' => (int)($p['sensivel'] ?? false),
                         'accept_generic_answer' => 0,
                         'section_id' => $secoes[$tituloSecao],
                         'depends_on_option_id' => $dependeDe,

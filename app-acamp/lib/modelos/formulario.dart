@@ -45,6 +45,7 @@ class Pergunta {
     required this.texto,
     required this.tipo,
     required this.obrigatoria,
+    this.sensivel = false,
     this.dependeDaOpcao,
     this.opcoes = const [],
     this.resposta,
@@ -58,6 +59,9 @@ class Pergunta {
   /// 'multipla_escolha', 'lista_suspensa', 'arquivo'.
   final String tipo;
   final bool obrigatoria;
+
+  /// Dado sensível da LGPD (saúde, religião…): o envio pede autorização.
+  final bool sensivel;
 
   /// Pergunta condicional: só aparece quando esta opção (de outra pergunta)
   /// está marcada.
@@ -80,6 +84,7 @@ class Pergunta {
     texto: (json['text'] ?? '') as String,
     tipo: (json['type'] ?? 'texto_curto') as String,
     obrigatoria: verdadeiro(json['isRequired']),
+    sensivel: verdadeiro(json['isSensitive']),
     dependeDaOpcao: json['dependsOnOptionId'] == null
         ? null
         : numeroDaApi(json['dependsOnOptionId']).toInt(),
@@ -177,6 +182,7 @@ class Formulario {
     this.peloResponsavel = false,
     this.motivoIndisponivel,
     this.enviadoEm,
+    this.consentimentoEm,
     this.prazo,
     this.prazoVencido = false,
     this.correcao,
@@ -211,6 +217,9 @@ class Formulario {
   /// Por que não dá para responder agora (texto pronto do servidor).
   final String? motivoIndisponivel;
   final DateTime? enviadoEm;
+
+  /// Quando autorizou o uso das respostas sensíveis (LGPD); null = ainda não.
+  final DateTime? consentimentoEm;
   final DateTime? prazo;
   final bool prazoVencido;
   final Correcao? correcao;
@@ -247,6 +256,7 @@ class Formulario {
           verdadeiro(atividade['preenchidoPeloResponsavel']),
       motivoIndisponivel: texto(json['motivo_indisponivel']),
       enviadoEm: dataDaApi(json['enviado_em']),
+      consentimentoEm: dataDaApi(json['consentimento_em']),
       prazo: prazo is Map ? dataDaApi(prazo['limite']) : null,
       prazoVencido: prazo is Map && verdadeiro(prazo['vencido']),
       perfil: Perfil(

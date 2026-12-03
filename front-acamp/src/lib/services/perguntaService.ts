@@ -29,6 +29,8 @@ export interface Pergunta {
 	text: string;
 	type: string;
 	is_required: boolean;
+	/** Dado sensível da LGPD (saúde, religião…). */
+	is_sensitive?: boolean;
 	order: number;
 	depends_on_option_id: number | null;
 	section: { id: number; titulo: string };

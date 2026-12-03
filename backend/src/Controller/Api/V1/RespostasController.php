@@ -181,6 +181,7 @@ class RespostasController extends ApiController
                 'text'                 => $q->text,
                 'type'                 => $q->type,
                 'is_required'          => (bool)$q->is_required,
+                'is_sensitive'         => (bool)$q->is_sensitive,
                 'depends_on_option_id' => $q->depends_on_option_id === null ? null : (int)$q->depends_on_option_id,
                 'section'              => ['id' => (int)$q->section->id, 'titulo' => $q->section->title],
                 'options'              => array_map(fn($o) => ['id' => (int)$o->id, 'text' => $o->text], $q->options ?? []),
@@ -279,6 +280,8 @@ class RespostasController extends ApiController
                 'confirmado_em' => $i->selected_at?->format('Y-m-d\TH:i:s'),
                 'enviado_em'    => $i->form_submitted_at?->format('Y-m-d\TH:i:s'),
                 'atualizado_em' => isset($atualizado[(int)$i->id]) ? date('Y-m-d\TH:i:s', $atualizado[(int)$i->id]) : null,
+                // Quando autorizou o uso das respostas sensíveis (LGPD; null = não autorizou ou não havia).
+                'consentimento_em' => $i->sensitive_consent_at?->format('Y-m-d\TH:i:s'),
                 'respostas'     => (object)($respostas[(int)$i->id] ?? []),
                 // id da pergunta => arquivo enviado (o mesmo id que está na resposta).
                 'arquivos'      => (object)array_map(

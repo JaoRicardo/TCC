@@ -18,6 +18,10 @@
 	 *
 	 * Correção pedida pela organização: o formulário inteiro fica editável, abre
 	 * na primeira seção e as perguntas marcadas aparecem em destaque.
+	 *
+	 * Dado sensível (LGPD, art. 11; saúde, religião…): as perguntas marcadas no
+	 * editor levam o selo "Dado sensível" e, se alguma foi respondida, a Revisão
+	 * pede a autorização antes do envio (o servidor confere).
 	 */
 	import { tick } from 'svelte';
 	import { page } from '$app/stores';
@@ -26,6 +30,7 @@
 	import { loginUrl } from '$lib/redirect';
 	import CabecalhoSite from '$lib/components/CabecalhoSite.svelte';
 	import logoAsas from '$lib/imgs/logo-asas.png';
+	import { sensiveisRespondidas, textoDaAutorizacao } from '$lib/privacidade';
 	import {
 		getFormulario,
 		salvarFormulario,
@@ -60,6 +65,9 @@
 	let originais: Record<number, string> = $state({});
 	/** Acabou de reenviar depois da correção (tela "Correção enviada!"). */
 	let correcaoEnviada = $state(false);
+	/** Autorização das respostas sensíveis (LGPD). */
+	let autorizou = $state(false);
+	let erroAutorizacao = $state(false);
 
 	// ─── Entrar e carregar ───────────────────────────────────────────────
 	$effect(() => {
@@ -104,6 +112,8 @@
 		arquivos = guardados;
 		envios = {};
 		mostrarErros = false;
+		autorizou = !!dados.consentimento_em;
+		erroAutorizacao = false;
 
 		if (!dados.formulario_disponivel) return;
 		if (!dados.editavel) {
@@ -213,6 +223,8 @@
 		return v === '' || v === '[]';
 	};
 	const faltandoNa = (s: SecaoFormulario) => visiveisDa(s).filter((q) => q.isRequired && vazia(q));
+	/** Respostas sensíveis que vão no envio: com alguma, pede a autorização. */
+	let sensiveis = $derived(sensiveisRespondidas(todas.filter((q) => visivel(q)), (q) => !vazia(q)));
 	const ehEscolha = (q: PerguntaFormulario) => ['sim_nao', 'unica_escolha', 'multipla_escolha', 'lista_suspensa'].includes(q.type);
 
 	function textoDaResposta(q: PerguntaFormulario): string {
@@ -395,12 +407,18 @@
 			mostrarErros = true;
 			return;
 		}
+		if (sensiveis.length && !autorizou) {
+			erroAutorizacao = true;
+			await tick();
+			document.getElementById('autorizacao')?.focus();
+			return;
+		}
 		enviando = true;
 		erroEnvio = null;
 		const visiveis = todas.filter((q) => visivel(q));
 		const payload = visiveis.map((q) => ({ question_id: q.id, answer: String(respostas[q.id] ?? '').trim() }));
 		try {
-			const res = await salvarFormulario(preRegId, payload);
+			const res = await salvarFormulario(preRegId, payload, sensiveis.length > 0 && autorizou);
 			if (!res.success) {
 				erroEnvio = res.error ?? '';
 				return;
@@ -548,7 +566,7 @@
 			{@const guardado = arquivos[q.id]}
 			{@const envio = envios[q.id]}
 			<span class="rotulo" id="rotulo-{q.id}">
-				{q.text}{#if !q.isRequired}<span class="opcional">{' (opcional)'}</span>{/if}
+				{q.text}{#if !q.isRequired}<span class="opcional">{' (opcional)'}</span>{/if}{#if q.isSensitive}<span class="selo-sensivel">Dado sensível</span>{/if}
 			</span>
 			{#if envio?.estado === 'enviando'}
 				<div class="arquivo arquivo--enviando" role="status">
@@ -647,7 +665,7 @@
 		{:else if q.type === 'sim_nao' || q.type === 'unica_escolha' || q.type === 'multipla_escolha'}
 			{@const multipla = q.type === 'multipla_escolha'}
 			<span class="rotulo" id="rotulo-{q.id}">
-				{q.text}{#if !q.isRequired}<span class="opcional">{' (opcional)'}</span>{/if}
+				{q.text}{#if !q.isRequired}<span class="opcional">{' (opcional)'}</span>{/if}{#if q.isSensitive}<span class="selo-sensivel">Dado sensível</span>{/if}
 			</span>
 			<div
 				class={q.type === 'sim_nao' ? 'pilulas' : 'linhas'}
@@ -678,7 +696,7 @@
 			</div>
 		{:else}
 			<label class="rotulo" for="in-{q.id}">
-				{q.text}{#if !q.isRequired}<span class="opcional">{' (opcional)'}</span>{/if}
+				{q.text}{#if !q.isRequired}<span class="opcional">{' (opcional)'}</span>{/if}{#if q.isSensitive}<span class="selo-sensivel">Dado sensível</span>{/if}
 			</label>
 			{#if q.type === 'texto'}
 				<textarea
@@ -1015,6 +1033,33 @@
 								</div>
 							{/if}
 							{@render revisao(true)}
+							{#if sensiveis.length}
+								<div class="autorizacao" class:autorizacao--erro={erroAutorizacao} id="autorizacao" tabindex="-1">
+									<h3>Dados sensíveis</h3>
+									<p class="nota">
+										{sensiveis.length === 1 ? 'Esta resposta é' : 'Estas respostas são'} sobre saúde ou religião e
+										só {sensiveis.length === 1 ? 'é guardada' : 'são guardadas'} com a sua autorização:
+									</p>
+									<ul>
+										{#each sensiveis as q (q.id)}<li>{q.text}</li>{/each}
+									</ul>
+									<label class="autorizacao-caixa">
+										<input
+											type="checkbox"
+											checked={autorizou}
+											onchange={(e) => {
+												autorizou = e.currentTarget.checked;
+												erroAutorizacao = false;
+											}}
+										/>
+										<span>{textoDaAutorizacao(ehMirim)}</span>
+									</label>
+									{#if erroAutorizacao}
+										<span class="autorizacao-erro" role="alert">Para enviar, marque a autorização.</span>
+									{/if}
+									<a href="/privacidade" class="autorizacao-link" target="_blank" rel="noopener">Aviso de Privacidade</a>
+								</div>
+							{/if}
 						{/if}
 
 						<div class="navegacao">
@@ -1647,6 +1692,83 @@
 		font-size: 15px;
 		font-weight: 400;
 		color: var(--tinta-3);
+	}
+
+	/* ─── Dado sensível (LGPD) ─── */
+	.selo-sensivel {
+		display: inline-block;
+		margin-left: 8px;
+		padding: 1px 8px;
+		border: 1px solid var(--borda);
+		border-radius: 999px;
+		background: #fbf6e6;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--ouro-texto);
+		vertical-align: 2px;
+	}
+
+	.autorizacao {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 16px 18px;
+		border: 2px solid var(--ouro);
+		border-radius: 12px;
+		background: #fbf6e6;
+	}
+
+	.autorizacao:focus {
+		outline: none;
+	}
+
+	.autorizacao--erro {
+		border-color: #c9827a;
+		background: #fdf5f4;
+	}
+
+	.autorizacao h3 {
+		margin: 0;
+		font: 600 22px/1.2 'Cormorant Garamond', serif;
+		color: var(--azul);
+	}
+
+	.autorizacao ul {
+		margin: 0;
+		padding-left: 22px;
+		font-size: 16px;
+		line-height: 1.45;
+	}
+
+	.autorizacao-caixa {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		font-size: 17px;
+		font-weight: 600;
+		line-height: 1.4;
+		cursor: pointer;
+	}
+
+	.autorizacao-caixa input {
+		width: 22px;
+		height: 22px;
+		margin: 1px 0 0;
+		flex: none;
+		accent-color: var(--azul);
+	}
+
+	.autorizacao-erro {
+		font-size: 15px;
+		font-weight: 600;
+		color: #842424;
+	}
+
+	.autorizacao-link {
+		align-self: flex-start;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--azul);
 	}
 
 	.campo {

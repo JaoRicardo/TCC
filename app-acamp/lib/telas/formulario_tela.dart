@@ -65,6 +65,11 @@ class _FormularioTelaState extends State<FormularioTela> {
   String? _erroEnvio;
   bool _correcaoEnviada = false;
   String _rascunhoAs = '';
+
+  /// Autorização das respostas sensíveis (LGPD, art. 11).
+  bool _autorizou = false;
+  bool _erroAutorizacao = false;
+  final _caixaAutorizacao = GlobalKey();
   final _rolagem = ScrollController();
 
   /// O resumo "Faltam N respostas": a tela rola até ele.
@@ -109,6 +114,8 @@ class _FormularioTelaState extends State<FormularioTela> {
     };
     _envios.clear();
     _mostrarErros = false;
+    _autorizou = f.consentimentoEm != null;
+    _erroAutorizacao = false;
     if (!f.disponivel) return;
     if (!f.editavel) {
       _modo = _Modo.encerrado;
@@ -230,6 +237,21 @@ class _FormularioTelaState extends State<FormularioTela> {
       setState(() => _mostrarErros = true);
       return;
     }
+    final temSensivel = sensiveisRespondidas(f, _respostas).isNotEmpty;
+    if (temSensivel && !_autorizou) {
+      setState(() => _erroAutorizacao = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final alvo = _caixaAutorizacao.currentContext;
+        if (alvo != null) {
+          Scrollable.ensureVisible(
+            alvo,
+            duration: const Duration(milliseconds: 250),
+            alignment: 0.3,
+          );
+        }
+      });
+      return;
+    }
     setState(() {
       _enviando = true;
       _erroEnvio = null;
@@ -237,6 +259,7 @@ class _FormularioTelaState extends State<FormularioTela> {
     final r = await FormularioServico.enviar(
       widget.inscricaoId,
       respostasParaEnviar(f, _respostas),
+      consentimentoDadosSensiveis: temSensivel && _autorizou,
     );
     if (!mounted) return;
     if (!r.ok) {
@@ -653,6 +676,7 @@ class _FormularioTelaState extends State<FormularioTela> {
             ],
             const SizedBox(height: 10),
             ..._revisaoDasRespostas(f, podeEditar: true),
+            ..._autorizacao(f),
           ],
         ],
       ),
@@ -682,6 +706,90 @@ class _FormularioTelaState extends State<FormularioTela> {
             : 'Rascunho guardado neste aparelho. Pode parar e continuar depois.',
         textAlign: TextAlign.center,
         style: const TextStyle(fontSize: 14, color: Cores.tinta3),
+      ),
+    ];
+  }
+
+  /// LGPD (art. 11): com resposta sensível (saúde, religião…), a pessoa ou o
+  /// responsável autoriza antes de enviar. O servidor confere.
+  List<Widget> _autorizacao(Formulario f) {
+    final sensiveis = sensiveisRespondidas(f, _respostas);
+    if (sensiveis.isEmpty) return [];
+    final uma = sensiveis.length == 1;
+    return [
+      const SizedBox(height: 14),
+      Container(
+        key: _caixaAutorizacao,
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: _erroAutorizacao
+              ? const Color(0xFFFDF5F4)
+              : Cores.douradoSuave,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _erroAutorizacao ? const Color(0xFFC9827A) : Cores.ouro,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Dados sensíveis', style: estiloTitulo(22)),
+            const SizedBox(height: 4),
+            Text(
+              '${uma ? 'Esta resposta é' : 'Estas respostas são'} sobre saúde '
+              'ou religião e só ${uma ? 'é guardada' : 'são guardadas'} com '
+              'a sua autorização:',
+              style: _nota,
+            ),
+            const SizedBox(height: 6),
+            for (final q in sensiveis)
+              Padding(
+                padding: const EdgeInsets.only(left: 6, bottom: 2),
+                child: Text(
+                  '• ${q.texto}',
+                  style: const TextStyle(fontSize: 15),
+                ),
+              ),
+            const SizedBox(height: 4),
+            CheckboxListTile(
+              value: _autorizou,
+              onChanged: (v) => setState(() {
+                _autorizou = v ?? false;
+                _erroAutorizacao = false;
+              }),
+              controlAffinity: ListTileControlAffinity.leading,
+              contentPadding: EdgeInsets.zero,
+              activeColor: Cores.azul,
+              title: Text(
+                textoDaAutorizacao(f.peloResponsavel),
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w600,
+                  color: Cores.tinta,
+                ),
+              ),
+            ),
+            if (_erroAutorizacao)
+              const Text(
+                'Para enviar, marque a autorização.',
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                  color: Cores.erroTexto,
+                ),
+              ),
+            TextButton(
+              onPressed: () => context.push('/privacidade'),
+              style: TextButton.styleFrom(
+                foregroundColor: Cores.azul,
+                padding: EdgeInsets.zero,
+              ),
+              child: const Text('Aviso de Privacidade'),
+            ),
+          ],
+        ),
       ),
     ];
   }

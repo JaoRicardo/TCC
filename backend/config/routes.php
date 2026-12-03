@@ -85,6 +85,7 @@ return function (RouteBuilder $routes): void {
 
             // --- Dados de referência (públicos) ---
             $builder->get('/marital-statuses', ['controller' => 'MaritalStatuses', 'action' => 'index']);
+            $builder->get('/privacidade', ['controller' => 'Privacidade', 'action' => 'index']); // Aviso de Privacidade (público)
 
             // Categorias
             $builder->get('/categories', ['controller' => 'Categories', 'action' => 'index']);

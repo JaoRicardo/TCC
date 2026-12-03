@@ -10,6 +10,7 @@ import '../componentes/pedir_login.dart';
 import '../modelos/usuario.dart';
 import '../regras/estado_civil.dart';
 import '../regras/mascaras.dart';
+import '../regras/navegacao.dart';
 import '../regras/perfil.dart';
 import '../servicos/usuario_servico.dart';
 import '../sessao.dart';
@@ -303,6 +304,17 @@ class _MeuCadastroState extends State<_MeuCadastro> {
                   BotaoSecundario(
                     texto: 'Alterar senha',
                     aoTocar: () => context.go('/perfil/senha'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _Cartao(
+                titulo: 'Privacidade',
+                apoio: 'Como usamos e protegemos os seus dados.',
+                filhos: [
+                  BotaoSecundario(
+                    texto: 'Aviso de Privacidade',
+                    aoTocar: () => context.push(telaPrivacidade),
                   ),
                 ],
               ),

@@ -13,6 +13,7 @@ import 'telas/formulario_tela.dart';
 import 'telas/inicio_tela.dart';
 import 'telas/minhas_inscricoes_tela.dart';
 import 'telas/perfil_tela.dart';
+import 'telas/privacidade_tela.dart';
 
 /// Todas as telas do app e seus endereços.
 ///
@@ -101,6 +102,11 @@ GoRouter criarRotas(Sessao sessao) {
         path: telaCadastro,
         builder: (context, estado) =>
             CadastroTela(voltar: estado.uri.queryParameters['voltar']),
+      ),
+      // Aviso de Privacidade (LGPD), aberto a visitantes também.
+      GoRoute(
+        path: telaPrivacidade,
+        builder: (context, estado) => const PrivacidadeTela(),
       ),
       GoRoute(
         path: telaCriarSenha,

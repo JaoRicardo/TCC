@@ -123,6 +123,7 @@ class FormulariosService
                     'text'                  => $q->text,
                     'type'                  => $q->type,
                     'is_required'           => (bool)$q->is_required,
+                    'is_sensitive'          => (bool)$q->is_sensitive,
                     'section_id'            => $secaoId,
                     'order'                 => $proximaOrdem[$secaoId]++,
                     'accept_generic_answer' => (bool)$q->accept_generic_answer,

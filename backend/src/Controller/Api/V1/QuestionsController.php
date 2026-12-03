@@ -72,6 +72,8 @@ class QuestionsController extends ApiController
         $texto            = trim((string)($data['text'] ?? ''));
         $tipo             = $data['type'] ?? null;
         $isRequired       = (bool)($data['is_required'] ?? true);
+        // Dado sensível da LGPD (saúde, religião…): quem responde autoriza o uso no envio.
+        $isSensitive      = (bool)($data['is_sensitive'] ?? false);
         $sectionId        = intval($data['section_id'] ?? 0);
         $sectionNome      = trim((string)($data['section_nome'] ?? ''));
         $dependsOnOptionId = !empty($data['depends_on_option_id']) ? intval($data['depends_on_option_id']) : null;
@@ -112,6 +114,7 @@ class QuestionsController extends ApiController
             'text'                 => $texto,
             'type'                 => $tipo,
             'is_required'          => $isRequired,
+            'is_sensitive'         => $isSensitive,
             'section_id'           => $sectionId,
             'order'                => ($maxOrd->order ?? 0) + 1,
             'accept_generic_answer' => false,
@@ -149,6 +152,7 @@ class QuestionsController extends ApiController
 
         if (isset($data['text']))        $patch['text']        = trim((string)$data['text']);
         if (isset($data['is_required'])) $patch['is_required'] = (bool)$data['is_required'];
+        if (isset($data['is_sensitive'])) $patch['is_sensitive'] = (bool)$data['is_sensitive'];
         if (isset($data['order']))       $patch['order']       = intval($data['order']);
         if (isset($data['section_id']))  $patch['section_id']  = intval($data['section_id']);
         if (array_key_exists('depends_on_option_id', $data)) {
@@ -971,6 +975,7 @@ class QuestionsController extends ApiController
             'text'                 => $q->text,
             'type'                 => $q->type,
             'is_required'          => (bool)$q->is_required,
+            'is_sensitive'         => (bool)$q->is_sensitive,
             'order'                => $q->order,
             'depends_on_option_id' => $q->depends_on_option_id,
             'section'              => ['id' => $q->section->id ?? 0, 'titulo' => $q->section->title ?? ''],

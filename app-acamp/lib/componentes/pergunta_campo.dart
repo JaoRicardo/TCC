@@ -134,6 +134,16 @@ class _PerguntaCampoState extends State<PerguntaCampo> {
                     color: Cores.tinta3,
                   ),
                 ),
+              // LGPD: a resposta só é guardada com autorização (pedida na Revisão).
+              if (q.sensivel)
+                const TextSpan(
+                  text: '  · Dado sensível',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Cores.ouroTexto,
+                  ),
+                ),
             ],
           ),
           style: const TextStyle(

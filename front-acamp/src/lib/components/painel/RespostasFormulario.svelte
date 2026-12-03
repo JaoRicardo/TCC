@@ -1054,6 +1054,9 @@
 							{#if pessoa.enviado_em && pessoa.atualizado_em && pessoa.atualizado_em.slice(0, 16) > pessoa.enviado_em.slice(0, 16)}
 								<span class="cartao-sub">Respostas alteradas em {diaEHora(pessoa.atualizado_em)}</span>
 							{/if}
+							{#if pessoa.consentimento_em}
+								<span class="cartao-sub">Autorizou o uso dos dados sensíveis em {diaEHora(pessoa.consentimento_em)}</span>
+							{/if}
 						</div>
 						<div class="ficha-situacao">
 							{@render seloDaPessoa(pessoa)}

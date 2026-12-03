@@ -8,6 +8,10 @@
 	import { dataParaIso, mascaraCpf, mascaraData, mascaraNome, mascaraTelefone } from "$lib/mascaras";
 	import AcessoLayout from "$lib/components/AcessoLayout.svelte";
 	import { SENHA_COM_ESPACO, senhaTemEspaco } from "$lib/senha";
+	import { ACEITE_OBRIGATORIO } from "$lib/privacidade";
+	import Janela from "$lib/components/painel/Janela.svelte";
+	import TextoPrivacidade from "$lib/components/TextoPrivacidade.svelte";
+	import "$lib/styles/formularios.css";
 
 	// Veio do "Inscrever-se" de uma atividade: depois de criar a conta, já entra
 	// e volta para lá. Sem destino, segue o fluxo normal (vai para o login).
@@ -44,6 +48,10 @@
 	let comErro = $state<Campo[]>([]);
 	let cpfJaCadastrado = $state(false);
 	let mostrarSenha = $state(false);
+	// LGPD: a conta só é criada com o Aviso de Privacidade aceito (o servidor confere).
+	let aceitou = $state(false);
+	let erroAceite = $state(false);
+	let verAviso = $state(false);
 
 	let maritalStatuses: { id: number; title: string }[] = $state([]);
 
@@ -127,6 +135,10 @@
 		if (!campo) return;
 
 		if (!errorMessage.endsWith(".")) errorMessage += ".";
+		if (campo === ("aceite_privacidade" as string)) {
+			erroAceite = true;
+			return;
+		}
 		comErro = [campo];
 		if (ETAPA_1.includes(campo)) step = 1;
 		if (campo === "cpf" && mensagem === "CPF já cadastrado") cpfJaCadastrado = true;
@@ -148,6 +160,11 @@
 			comErro = ["password_confirmation"];
 			return;
 		}
+		if (!aceitou) {
+			errorMessage = ACEITE_OBRIGATORIO;
+			erroAceite = true;
+			return;
+		}
 
 		isLoading = true;
 
@@ -164,6 +181,7 @@
 					phone: campos.phone.replace(/\D/g, ""),
 					password: campos.password,
 					password_confirmation: campos.password_confirmation,
+					aceite_privacidade: aceitou,
 					photo: "https://example.com/foto.jpg",
 				}),
 			});
@@ -414,6 +432,23 @@
 					</div>
 				</div>
 
+				<div class="ac-aceite" class:ac-com-erro={erroAceite}>
+					<input
+						id="aceite"
+						type="checkbox"
+						checked={aceitou}
+						onchange={(e) => {
+							aceitou = e.currentTarget.checked;
+							erroAceite = false;
+						}}
+						aria-invalid={erroAceite ? "true" : undefined}
+					/>
+					<label for="aceite">
+						Li e aceito o
+						<button type="button" class="ac-link" onclick={() => (verAviso = true)}>Aviso de Privacidade</button>.
+					</label>
+				</div>
+
 				<div class="ac-botoes">
 					<button type="button" class="ac-btn-secundario" onclick={prevStep} disabled={isLoading}>
 						← Voltar
@@ -432,5 +467,26 @@
 				Já tem uma conta? <a href={linkLogin}>Faça login</a>
 			</p>
 		</form>
+	{/if}
+	{#if verAviso}
+		<Janela idTitulo="t-aviso" largura={720} faixa="linear-gradient(90deg,#1B2F5E,#B69E55)" onfechar={() => (verAviso = false)}>
+			<h2 id="t-aviso" class="fm-janela-titulo">Aviso de Privacidade</h2>
+			<TextoPrivacidade nivel={3} />
+			<div class="fm-janela-acoes">
+				<button type="button" class="fm-btn fm-btn--contorno fm-btn--grande" onclick={() => (verAviso = false)}>Fechar</button>
+				<button
+					type="button"
+					class="fm-btn fm-btn--ouro fm-btn--grande"
+					data-foco-inicial
+					onclick={() => {
+						aceitou = true;
+						erroAceite = false;
+						verAviso = false;
+					}}
+				>
+					Li e aceito
+				</button>
+			</div>
+		</Janela>
 	{/if}
 </AcessoLayout>

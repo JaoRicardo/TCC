@@ -263,4 +263,78 @@ void main() {
     expect(idadeEm(DateTime(2000, 12, 1), DateTime(2026, 11, 29)), 25);
     expect(idadeEm(DateTime(2000, 11, 29), DateTime(2026, 11, 29)), 26);
   });
+
+  group('dados sensíveis (LGPD)', () {
+    // "Toma remédio?" (sensível) com a condicional "Qual remédio?" (sensível)
+    // e "Camiseta" (não sensível).
+    final f = Formulario.fromJson({
+      'formulario_disponivel': true,
+      'editavel': true,
+      'consentimento_em': '2026-12-02T10:00',
+      'perfil': {'nome': 'Ana', 'cpf': '000.000.000-00'},
+      'sections': [
+        {
+          'id': 1,
+          'title': 'Saúde',
+          'questions': [
+            {
+              'id': 1,
+              'text': 'Camiseta',
+              'type': 'texto',
+              'isRequired': true,
+              'isSensitive': false,
+              'options': [],
+            },
+            {
+              'id': 2,
+              'text': 'Toma remédio?',
+              'type': 'sim_nao',
+              'isRequired': true,
+              'isSensitive': true,
+              'options': [
+                {'id': 11, 'text': 'Sim'},
+                {'id': 12, 'text': 'Não'},
+              ],
+            },
+            {
+              'id': 3,
+              'text': 'Qual remédio?',
+              'type': 'texto',
+              'isRequired': true,
+              'isSensitive': true,
+              'dependsOnOptionId': 11,
+              'options': [],
+            },
+          ],
+        },
+      ],
+    });
+
+    test('lê a marca e a data da autorização', () {
+      expect(f.todasAsPerguntas.map((q) => q.sensivel), [false, true, true]);
+      expect(f.consentimentoEm, DateTime(2026, 12, 2, 10));
+    });
+
+    test('só as sensíveis visíveis e respondidas pedem autorização', () {
+      expect(sensiveisRespondidas(f, {1: 'M'}), isEmpty);
+      expect(sensiveisRespondidas(f, {1: 'M', 2: '12'}).map((q) => q.id), [2]);
+      expect(
+        sensiveisRespondidas(f, {
+          1: 'M',
+          2: '11',
+          3: 'Ritalina',
+        }).map((q) => q.id),
+        [2, 3],
+      );
+      // "Qual remédio?" escondida (respondeu Não) não conta, mesmo com texto.
+      expect(sensiveisRespondidas(f, {2: '12', 3: 'velho'}).map((q) => q.id), [
+        2,
+      ]);
+    });
+
+    test('o responsável autoriza pela criança', () {
+      expect(textoDaAutorizacao(true), contains('responsável'));
+      expect(textoDaAutorizacao(false), isNot(contains('responsável')));
+    });
+  });
 }

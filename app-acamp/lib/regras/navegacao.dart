@@ -5,6 +5,7 @@
 const telaEntrar = '/entrar';
 const telaCadastro = '/cadastro';
 const telaCriarSenha = '/criar-senha';
+const telaPrivacidade = '/privacidade';
 
 /// Telas que só fazem sentido com login (as outras são abertas a visitantes).
 const _prefixosComLogin = ['/perfil/', '/formulario/'];

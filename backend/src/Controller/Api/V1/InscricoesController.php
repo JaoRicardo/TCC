@@ -16,6 +16,7 @@ use App\Service\PrazoFormularioService;
 use App\Service\SorteioService;
 use Cake\Datasource\EntityInterface;
 use Cake\Http\Response;
+use Cake\I18n\DateTime;
 
 #[AllowDynamicProperties]
 class InscricoesController extends ApiController
@@ -696,6 +697,8 @@ class InscricoesController extends ApiController
                 'respondido'            => (bool)$preReg->form_submitted,
                 // Primeiro envio (guardado desde 2026-11-15; envios anteriores vêm null).
                 'enviado_em'            => $preReg->form_submitted_at?->format('Y-m-d\TH:i'),
+                // Quando autorizou o uso das respostas sensíveis (LGPD, art. 11).
+                'consentimento_em'      => $preReg->sensitive_consent_at?->format('Y-m-d\TH:i'),
                 'total_perguntas'       => count($questions),
                 'prazo'                 => $prazo === null ? null : [
                     'limite'      => $prazo->format('Y-m-d\TH:i'),
@@ -850,6 +853,7 @@ class InscricoesController extends ApiController
                 'text'              => $q->text,
                 'type'              => $q->type,
                 'isRequired'        => (bool)$q->is_required,
+                'isSensitive'       => (bool)$q->is_sensitive,
                 'order'             => $q->order,
                 'dependsOnOptionId' => $q->depends_on_option_id,
                 'options'           => array_map(
@@ -1124,9 +1128,23 @@ class InscricoesController extends ApiController
             }
         }
 
+        // LGPD, art. 11: resposta de saúde, religião etc. só é guardada com a
+        // autorização da pessoa (ou do responsável), dada em cada envio.
+        $temSensivel = false;
+        foreach ($questions as $q) {
+            if ($q->is_sensitive && isset($visiveis[(int)$q->id]) && ($enviadas[(int)$q->id] ?? '') !== '') $temSensivel = true;
+        }
+        $autorizou = filter_var($this->request->getData('consentimento_dados_sensiveis'), FILTER_VALIDATE_BOOLEAN);
+        if ($temSensivel && !$autorizou) {
+            return $this->apiResponse([
+                'error'  => 'Para enviar, autorize o uso das respostas marcadas como dado sensível.',
+                'codigo' => 'consentimento_dados_sensiveis',
+            ], 422);
+        }
+
         $salvas = 0;
         $semVaga = false;
-        $ok = $this->Answers->getConnection()->transactional(function () use ($questions, $visiveis, $enviadas, $preReg, $activity, $ehEvento, $arquivos, &$salvas, &$semVaga) {
+        $ok = $this->Answers->getConnection()->transactional(function () use ($questions, $visiveis, $enviadas, $preReg, $activity, $ehEvento, $arquivos, $temSensivel, &$salvas, &$semVaga) {
             // Evento: a vaga só é garantida no primeiro envio, por ordem de chegada.
             // A linha do evento fica travada até o fim da transação, então dois
             // envios ao mesmo tempo não levam a mesma última vaga.
@@ -1187,6 +1205,7 @@ class InscricoesController extends ApiController
             }
 
             $preReg->form_submitted = true;
+            if ($temSensivel) $preReg->sensitive_consent_at = DateTime::now();
 
             return (bool)$this->PreRegistrations->save($preReg);
         });

@@ -47,6 +47,9 @@ class _CadastroTelaState extends State<CadastroTela> {
   Set<String> _comErro = {};
   bool _cpfJaCadastrado = false;
 
+  /// LGPD: a conta só é criada com o Aviso de Privacidade aceito (o servidor confere).
+  bool _aceitou = false;
+
   @override
   void initState() {
     super.initState();
@@ -136,6 +139,13 @@ class _CadastroTelaState extends State<CadastroTela> {
       });
       return;
     }
+    if (!_aceitou) {
+      setState(() {
+        _erro = 'Para criar a conta, aceite o Aviso de Privacidade.';
+        _comErro = {'aceite_privacidade'};
+      });
+      return;
+    }
 
     FocusScope.of(context).unfocus();
     setState(() => _carregando = true);
@@ -149,6 +159,7 @@ class _CadastroTelaState extends State<CadastroTela> {
       'phone': soDigitos(_valor('phone')),
       'password': senha,
       'password_confirmation': _textos['password_confirmation']!.text,
+      'aceite_privacidade': _aceitou,
     });
 
     if (!mounted) return;
@@ -338,6 +349,16 @@ class _CadastroTelaState extends State<CadastroTela> {
       aoMudar: (_) => _mexeu('password_confirmation'),
       aoConfirmar: (_) => _finalizar(),
     ),
+    const SizedBox(height: 16),
+    _CaixaAceite(
+      aceitou: _aceitou,
+      comErro: _comErro.contains('aceite_privacidade'),
+      aoMudar: (valor) => setState(() {
+        _aceitou = valor;
+        _comErro = {..._comErro}..remove('aceite_privacidade');
+      }),
+      aoVerAviso: () => context.push(telaPrivacidade),
+    ),
     const SizedBox(height: 22),
     BotaoPrincipal(
       texto: 'Finalizar',
@@ -346,6 +367,70 @@ class _CadastroTelaState extends State<CadastroTela> {
       aoTocar: _finalizar,
     ),
   ];
+}
+
+/// "Li e aceito o Aviso de Privacidade" (LGPD, arts. 8º e 9º).
+class _CaixaAceite extends StatelessWidget {
+  const _CaixaAceite({
+    required this.aceitou,
+    required this.comErro,
+    required this.aoMudar,
+    required this.aoVerAviso,
+  });
+
+  final bool aceitou;
+  final bool comErro;
+  final ValueChanged<bool> aoMudar;
+  final VoidCallback aoVerAviso;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+      decoration: BoxDecoration(
+        color: comErro ? const Color(0xFFFDF5F4) : Cores.douradoSuave,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: comErro ? Cores.erroBorda : Cores.bordaSuave),
+      ),
+      child: Row(
+        children: [
+          Checkbox(
+            value: aceitou,
+            activeColor: Cores.azul,
+            onChanged: (v) => aoMudar(v ?? false),
+          ),
+          Expanded(
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: () => aoMudar(!aceitou),
+                  child: const Text(
+                    'Li e aceito o ',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: aoVerAviso,
+                  child: const Text(
+                    'Aviso de Privacidade',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Cores.azul,
+                      decoration: TextDecoration.underline,
+                      decorationColor: Cores.ouro,
+                    ),
+                  ),
+                ),
+                const Text('.', style: TextStyle(fontSize: 16)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// "① Seus dados ── ② Contato e senha"
