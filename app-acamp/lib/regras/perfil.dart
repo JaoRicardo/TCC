@@ -145,3 +145,27 @@ String textoDeSalvo(int retiradas) => switch (retiradas) {
   1 => 'Cadastro atualizado. 1 inscrição saiu do sorteio.',
   _ => 'Cadastro atualizado. $retiradas inscrições saíram do sorteio.',
 };
+
+/// Rótulos dos campos que a pessoa mudou e ainda não salvou, na ordem da
+/// tela: ["Telefone", "Cidade"]. Mesma regra de front-acamp/src/lib/meuCadastro.ts.
+List<String> camposAlterados(DadosDoCadastro antes, DadosDoCadastro agora) => [
+  if (antes.nome != agora.nome) 'Nome completo',
+  if (antes.sexo != agora.sexo) 'Sexo',
+  if (antes.estadoCivilId != agora.estadoCivilId) 'Estado civil',
+  if (antes.telefone != agora.telefone) 'Telefone',
+  if (antes.email != agora.email) 'E-mail',
+  if (antes.cep != agora.cep) 'CEP',
+  if (antes.cidade != agora.cidade) 'Cidade',
+];
+
+/// "Telefone e Cidade", "Sexo, Telefone e Cidade"
+String listaPt(List<String> itens) => itens.length <= 1
+    ? (itens.isEmpty ? '' : itens.first)
+    : '${itens.sublist(0, itens.length - 1).join(', ')} e ${itens.last}';
+
+/// "Você alterou 2 dados: Telefone e Cidade. Se sair, as alterações se perdem."
+String textoSairSemSalvar(List<String> campos) {
+  final quantos = campos.length == 1 ? '1 dado' : '${campos.length} dados';
+  return 'Você alterou $quantos: ${listaPt(campos)}. '
+      'Se sair, as alterações se perdem.';
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -266,8 +267,77 @@ class _MeuCadastroState extends State<_MeuCadastro> {
     );
   }
 
+  // ─── Sair sem salvar (como no site) ─────────────────────────────────
+  // Trocar de aba não perde nada (cada aba guarda a sua tela); perde o
+  // "voltar" do Android, que fecha o app, e o "Sair da conta".
+
+  Future<bool> _confirmarSaida() async {
+    if (!_alterado) return true;
+    final campos = camposAlterados(_original, _atuais);
+    final sair = await showDialog<bool>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        backgroundColor: Cores.pergaminho,
+        title: Text('Sair sem salvar?', style: estiloTitulo(28)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(textoSairSemSalvar(campos), style: _textoJanela),
+            const SizedBox(height: 20),
+            BotaoPrincipal(
+              texto: 'Continuar editando',
+              aoTocar: () => Navigator.of(contexto).pop(false),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () => Navigator.of(contexto).pop(true),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Cores.vermelho,
+                side: const BorderSide(color: Color(0xFFE2B4B4)),
+                minimumSize: const Size.fromHeight(52),
+                shape: const StadiumBorder(),
+                textStyle: const TextStyle(
+                  fontFamily: Fontes.texto,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              child: const Text('Sair sem salvar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (sair != true || !mounted) return false;
+    _desfazer();
+    return true;
+  }
+
+  /// "Voltar" do Android com alteração pendente: pergunta antes. Se a pessoa
+  /// sair, o voltar segue o caminho normal (fecha o app na raiz da aba).
+  Future<void> _aoVoltar(bool voltou, Object? _) async {
+    if (voltou || !await _confirmarSaida()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      if (!await Navigator.of(context).maybePop()) SystemNavigator.pop();
+    });
+  }
+
+  Future<void> _sairDaConta() async {
+    if (await _confirmarSaida()) _sessao.sair();
+  }
+
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_alterado,
+      onPopInvokedWithResult: _aoVoltar,
+      child: _conteudo(),
+    );
+  }
+
+  Widget _conteudo() {
     return Column(
       children: [
         Expanded(
@@ -320,7 +390,7 @@ class _MeuCadastroState extends State<_MeuCadastro> {
               ),
               const SizedBox(height: 24),
               TextButton.icon(
-                onPressed: _salvando ? null : _sessao.sair,
+                onPressed: _salvando ? null : _sairDaConta,
                 icon: const Icon(Icons.logout),
                 label: const Text('Sair da conta'),
                 style: TextButton.styleFrom(

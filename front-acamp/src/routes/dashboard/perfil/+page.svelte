@@ -4,13 +4,14 @@
 	 * errado ou mudou (telefone, endereço, estado civil...) e troca a senha. O CPF é o login e não muda por aqui.
 	 */
 	import { page } from '$app/stores';
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { loginUrl } from '$lib/redirect';
 	import CabecalhoSite from '$lib/components/CabecalhoSite.svelte';
 	import Janela from '$lib/components/painel/Janela.svelte';
 	import '$lib/styles/formularios.css';
 	import { mascaraCep, mascaraNome, mascaraTelefone } from '$lib/mascaras';
+	import { camposAlterados, textoSairSemSalvar, type DadosDoCadastro } from '$lib/meuCadastro';
 	import {
 		getMeuCadastro,
 		salvarMeuCadastro,
@@ -28,7 +29,7 @@
 	let nascimento = $state('');
 	let estadosCivis: { id: number; title: string }[] = $state([]);
 
-	let dados = $state({
+	let dados: DadosDoCadastro = $state({
 		name: '',
 		sex: '',
 		marital_status_id: '',
@@ -40,6 +41,7 @@
 	/** Como os dados vieram do servidor, para saber se há algo a salvar. */
 	let original = $state('');
 	const alterado = $derived(JSON.stringify(dados) !== original);
+	const alterados = $derived(original ? camposAlterados(JSON.parse(original), dados) : []);
 
 	let salvando = $state(false);
 	let erros: Record<string, string> = $state({});
@@ -166,6 +168,26 @@
 		dados = antes;
 		erros = {};
 		erroSalvar = '';
+	}
+
+	// ─── Sair sem salvar (como na ficha do painel) ──────────────────────
+	let destinoPendente: URL | null = $state(null);
+	let saindo = false;
+
+	beforeNavigate(({ cancel, to, type }) => {
+		if (saindo || estado !== 'pronto' || !alterado) return;
+		cancel();
+		// Fechar ou recarregar a aba: o navegador pergunta sozinho.
+		if (type === 'leave' || !to) return;
+		destinoPendente = to.url;
+	});
+
+	function sairSemSalvar() {
+		if (!destinoPendente) return;
+		saindo = true;
+		const destino = destinoPendente;
+		destinoPendente = null;
+		goto(destino);
 	}
 
 	const dataBr = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
@@ -423,6 +445,19 @@
 			</button>
 			<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" onclick={() => gravar(true)} disabled={salvando}>
 				{#if salvando}Salvando...{:else}Salvar mesmo assim{/if}
+			</button>
+		</div>
+	</Janela>
+{/if}
+
+{#if destinoPendente}
+	<Janela idTitulo="t-sair" largura={580} faixa="linear-gradient(90deg,#C08A1E,#B69E55)" onfechar={() => (destinoPendente = null)}>
+		<h2 id="t-sair" class="fm-janela-titulo">Sair sem salvar?</h2>
+		<p class="janela-texto">{textoSairSemSalvar(alterados)}</p>
+		<div class="fm-janela-acoes">
+			<button type="button" class="fm-btn fm-btn--perigo fm-btn--grande" onclick={sairSemSalvar}>Sair sem salvar</button>
+			<button type="button" class="fm-btn fm-btn--ouro fm-btn--grande" data-foco-inicial onclick={() => (destinoPendente = null)}>
+				Continuar editando
 			</button>
 		</div>
 	</Janela>

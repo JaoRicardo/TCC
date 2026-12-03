@@ -155,4 +155,41 @@ void main() {
       );
     });
   });
+
+  group('Sair sem salvar', () {
+    test('nada mudou', () {
+      expect(camposAlterados(valido, valido), isEmpty);
+    });
+
+    test('campos mudados na ordem da tela', () {
+      const agora = DadosDoCadastro(
+        nome: 'Maria da Silva',
+        sexo: 'F',
+        estadoCivilId: 3,
+        telefone: '(66) 99999-0000',
+        email: 'maria@email.com',
+        cep: '78850-000',
+        cidade: 'Poxoréu',
+      );
+      expect(camposAlterados(valido, agora), [
+        'Estado civil',
+        'Telefone',
+        'Cidade',
+      ]);
+    });
+
+    test('texto do aviso', () {
+      expect(
+        textoSairSemSalvar(['Telefone']),
+        'Você alterou 1 dado: Telefone. Se sair, as alterações se perdem.',
+      );
+      expect(
+        textoSairSemSalvar(['Sexo', 'Telefone', 'Cidade']),
+        'Você alterou 3 dados: Sexo, Telefone e Cidade. '
+        'Se sair, as alterações se perdem.',
+      );
+      expect(listaPt([]), '');
+      expect(listaPt(['CEP', 'Cidade']), 'CEP e Cidade');
+    });
+  });
 }
