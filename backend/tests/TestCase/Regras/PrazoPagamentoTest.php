@@ -158,13 +158,14 @@ class PrazoPagamentoTest extends RegrasTestCase
     {
         $atividades = $this->fetchTable('Activities');
         $fac = $this->facComTaxa(null);
+        $inicio = $fac->start_date;
 
         foreach (['participant_payment_date', 'servant_payment_date'] as $campo) {
-            $depois = $atividades->patchEntity($atividades->get($fac->id), [$campo => '2026-12-06 08:00:00']);
+            $depois = $atividades->patchEntity($atividades->get($fac->id), [$campo => $inicio->modify('+1 day')->format('Y-m-d H:i:s')]);
             $this->assertFalse((bool)$atividades->save($depois), "{$campo} depois do início foi aceito.");
             $this->assertContains('O prazo de pagamento não pode ser depois do início do acampamento.', $depois->getError($campo));
 
-            $antes = $atividades->patchEntity($atividades->get($fac->id), [$campo => '2026-12-01 23:59:00']);
+            $antes = $atividades->patchEntity($atividades->get($fac->id), [$campo => $inicio->modify('-4 days')->format('Y-m-d 23:59:00')]);
             $this->assertNotFalse($atividades->save($antes), "{$campo} antes do início foi recusado.");
         }
     }

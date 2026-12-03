@@ -189,6 +189,6 @@ class EnvioFormularioTest extends RegrasTestCase
         $dados = $this->respostaJson()['data'];
         $this->assertTrue($dados['respondido']);
         $this->assertNotNull($dados['enviado_em']);
-        $this->assertSame('2026-12-07', $dados['atividade']['fim'], 'Começa em 05/12 e dura 3 dias.');
+        $this->assertSame(date('Y-m-d', strtotime('+22 days')), $dados['atividade']['fim'], 'Começa daqui a 20 dias e dura 3 dias.');
     }
 }

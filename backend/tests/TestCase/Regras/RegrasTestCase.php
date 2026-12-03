@@ -164,7 +164,8 @@ abstract class RegrasTestCase extends TestCase
             'image' => '',
             'place' => 'Sítio Teste',
             'year' => 2026,
-            'start_date' => '2026-12-05 08:00:00',
+            // Relativa a hoje: com data fixa, os testes de prazo quebravam quando ela chegava.
+            'start_date' => date('Y-m-d 08:00:00', strtotime('+20 days')),
             'duration_days' => 3,
             'total_vacancies' => 100,
             'participant_fee' => 0,
